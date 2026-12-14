@@ -64,7 +64,9 @@ jobs:
           event_name = os.environ.get("GITHUB_EVENT_NAME", "")
           if event_name == "repository_dispatch":
               data = json.loads(os.environ.get("DISPATCH_PAYLOAD") or "{}")
-              if "payload_b64" in data and data["payload_b64"]:
+              if isinstance(data.get("payload"), dict):
+                  data = data["payload"]
+              elif "payload_b64" in data and data["payload_b64"]:
                   data = json.loads(base64.b64decode(data["payload_b64"]).decode("utf-8"))
           else:
               b64 = (os.environ.get("INPUT_B64") or "").strip()
