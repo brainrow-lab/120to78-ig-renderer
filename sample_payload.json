@@ -1,0 +1,114 @@
+{
+  "job_id": "sample_issue12",
+  "issue_number": "12",
+  "pillar": "안전운동",
+  "body_part": "무릎",
+  "slide1_motion": true,
+  "evidence_photo_url": "",
+  "slide1": {
+    "eyebrow_en": "Weight-Adjusted Exercise Guide",
+    "note_tag": "PT 9Y NOTE",
+    "headline_line1": "100kg 때 하던 운동,",
+    "headline_line2": "80kg 땐 달랐어야 해.",
+    "subcopy_line1": "체중이 바뀌었는데 운동을 그대로 두면, 무릎이 먼저 무너져.",
+    "subcopy_line2_prefix": "직접 42kg 빼며 정리한 ",
+    "subcopy_line2_bold": "체중 구간별 안전 운동 기준.",
+    "strip_left": "100KG+ · WALK ONLY",
+    "strip_center": "PROTOCOL SHIFT",
+    "strip_right": "80KG · STRENGTH"
+  },
+  "slide2": {
+    "eyebrow_en": "Field Observation",
+    "headline_line1": "체중이 무거울 땐 뛰는 것보다",
+    "headline_accent": "평지·경사 걷기",
+    "headline_line2_tail": "가 훨씬 안전해.",
+    "metric_left": {
+      "tag": "01 · OVERLOAD RISK",
+      "value": "5.0",
+      "unit": "×",
+      "title": "뛰는 순간 앞무릎 착지 하중",
+      "desc": "살 빼려다 관절이 먼저 버티지 못해"
+    },
+    "metric_right": {
+      "tag": "02 · SAFE SHIFT",
+      "value": "≤2.2",
+      "unit": "×",
+      "title": "평지·경사 걷기 안전 하중",
+      "desc": "감량 후엔 근력 50분으로 반드시 전환"
+    },
+    "body_summary": "병원에서 무릎 아파 오시는 분들 대부분이 체중 구간에 안 맞는 운동부터 시작하셨어.",
+    "key_point": "체중에 맞지 않는 운동이 무릎을 먼저 망가뜨린다."
+  },
+  "slide3": {
+    "folio_tag": "BIOMECHANICS // 슬개대퇴관절",
+    "eyebrow_en": "Patellofemoral Compression",
+    "headline_line1": "뛸 때 앞무릎에",
+    "headline_line2": "충격이 꽂히는 이유",
+    "body_line1": "무릎 뚜껑뼈와 허벅지 뼈가 맞닿는 관절이야.",
+    "body_line2": "체중이 무거울수록 착지 충격이 배수로 꽂혀.",
+    "chart_title": "FIG. 03 — JOINT LOAD BY MOVEMENT",
+    "unit": "×",
+    "readout_suffix": " BW",
+    "decimals": 1,
+    "safe_threshold": 2.2,
+    "max_value": 5.0,
+    "vector_label": "IMPACT VECTOR",
+    "bars": [
+      { "label": "평지 걷기", "sub": "100KG+ SAFE", "value": 1.5 },
+      { "label": "경사 걷기", "sub": "INCLINE CARDIO", "value": 2.2 },
+      { "label": "러닝 · 점핑 · 버피", "sub": "OVERLOAD · PAUSE", "value": 5.0 }
+    ]
+  },
+  "slide4": {
+    "folio_tag": "PRESCRIPTION MATRIX // 100+ → 80",
+    "eyebrow_en": "Clinical Exercise Prescription",
+    "headline_line1": "체중이 바뀌면",
+    "headline_line2": "운동 기준도 바뀐다",
+    "left_stage": "100+ KG",
+    "left_stage_sub": "PROTECT",
+    "right_stage": "80 KG",
+    "right_stage_sub": "SHIFT",
+    "row_stop": {
+      "left_title": "러닝·점핑·버피 중단",
+      "left_sub": "관절 충격 5배 차단",
+      "right_title": "유산소만 반복 금지",
+      "right_sub": "근손실·대사 저하 주의"
+    },
+    "row_core": {
+      "left_title": "평지·경사 걷기 집중",
+      "left_sub": "안전 하중 2.2배 이하",
+      "right_title": "주 3–4회 근력 50분",
+      "right_sub": "하체·둔근 관절 지지"
+    },
+    "row_goal": {
+      "left_title": "통증 없는 활동량",
+      "left_sub": "관절 지키며 감량 진행",
+      "right_title": "기초대사 · 요요 방어",
+      "right_sub": "5년 유지 체질 완성"
+    },
+    "stop_rule": "무릎이 찝히거나 찌릿하면 구간 상관없이 즉시 멈춰야 해."
+  },
+  "slide5": {
+    "eyebrow_en": "Remember One Principle",
+    "principle_line1": "체중이 무겁다면 걷기,",
+    "principle_line2": "가벼워졌다면 근력 중심.",
+    "mode1_tag": "MODE 01 · JOINT PROTECT",
+    "mode1_title": "100+ KG",
+    "mode1_sub": "평지 · 경사 걷기",
+    "mode2_tag": "MODE 02 · METABOLIC LOCK",
+    "mode2_title": "80 KG",
+    "mode2_sub": "주 3–4회 근력 50분",
+    "footer_note": "운동도 내 체중에 맞게 갈아입어야 관절이 끝까지 버틴다."
+  },
+  "slide6": {
+    "eyebrow_en": "Your Current Routine",
+    "question_line1": "지금 내 운동은",
+    "question_line2": "어느 쪽에 가까워?",
+    "opt1_title": "뛰는 운동 위주",
+    "opt1_sub": "러닝 · 점핑 · 버피 등 고충격 유산소",
+    "opt2_title": "걷기 · 근력 위주",
+    "opt2_sub": "경사 걷기 · 주 3–4회 하체 근력 루틴",
+    "reply_hint": "댓글에 1 또는 2만 남겨줘. 많이 나오는 고민부터 다음 편으로 다룰게.",
+    "save_note": "내일 운동 전 다시 보려면 저장해 둬"
+  }
+}

@@ -1,0 +1,135 @@
+name: Render Master v3 IG Carousel
+
+on:
+  repository_dispatch:
+    types: [render_carousel]
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Unique Job ID (e.g. IG-2026-W51-01)"
+        required: false
+        default: "sample_issue12"
+      payload_b64:
+        description: "Base64-encoded JSON payload (leave empty to use sample_payload.json)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ig-renderer-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  render-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout renderer source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-v1
+
+      - name: Install dependencies (Playwright + FFmpeg)
+        run: |
+          pip install --quiet playwright==1.49.1
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install chromium
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
+
+      - name: Prepare payload & job ID
+        id: prep
+        env:
+          DISPATCH_PAYLOAD: ${{ toJson(github.event.client_payload) }}
+          INPUT_JOB_ID: ${{ github.event.inputs.job_id }}
+          INPUT_B64: ${{ github.event.inputs.payload_b64 }}
+        run: |
+          python3 - <<'PY'
+          import base64, datetime as dt, json, os, re
+          from pathlib import Path
+
+          event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+          if event_name == "repository_dispatch":
+              data = json.loads(os.environ.get("DISPATCH_PAYLOAD") or "{}")
+              if "payload_b64" in data and data["payload_b64"]:
+                  data = json.loads(base64.b64decode(data["payload_b64"]).decode("utf-8"))
+          else:
+              b64 = (os.environ.get("INPUT_B64") or "").strip()
+              if b64:
+                  data = json.loads(base64.b64decode(b64).decode("utf-8"))
+              else:
+                  data = json.loads(Path("sample_payload.json").read_text(encoding="utf-8"))
+              if (os.environ.get("INPUT_JOB_ID") or "").strip():
+                  data["job_id"] = os.environ["INPUT_JOB_ID"].strip()
+
+          raw_id = str(data.get("job_id") or data.get("ig_row_id") or dt.datetime.now(dt.timezone.utc).strftime("job_%Y%m%d_%H%M%S"))
+          safe_id = re.sub(r"[^A-Za-z0-9._-]", "_", raw_id)
+          data["job_id"] = safe_id
+          Path("/tmp/payload.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          owner = os.environ["GITHUB_REPOSITORY_OWNER"]
+          repo = os.environ["GITHUB_REPOSITORY"].split("/", 1)[1]
+          base_url = f"https://{owner}.github.io/{repo}/jobs/{safe_id}"
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"job_id={safe_id}\n")
+              out.write(f"base_url={base_url}\n")
+          print(f"Prepared job_id={safe_id} | base_url={base_url}")
+          PY
+
+      - name: Render 6-slide Master v3 Option B Carousel
+        run: |
+          python3 renderer/render_carousel.py \
+            --payload /tmp/payload.json \
+            --out-dir /tmp/rendered_job \
+            --base-url "${{ steps.prep.outputs.base_url }}" \
+            --fps 30
+
+      - name: Publish rendered media to gh-pages branch
+        run: |
+          git config user.name "120to78-bot"
+          git config user.email "bot@120to78.local"
+
+          WORK="/tmp/gh_pages_work"
+          rm -rf "$WORK"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git clone --depth 1 --branch gh-pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$WORK"
+          else
+            mkdir -p "$WORK"
+            git -C "$WORK" init -b gh-pages
+            git -C "$WORK" remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          fi
+
+          touch "$WORK/.nojekyll"
+          mkdir -p "$WORK/jobs/${{ steps.prep.outputs.job_id }}"
+          rm -rf "$WORK/jobs/${{ steps.prep.outputs.job_id }}"/*
+          cp -r /tmp/rendered_job/* "$WORK/jobs/${{ steps.prep.outputs.job_id }}/"
+
+          # Auto-prune jobs older than 60 days to keep gh-pages lean forever
+          find "$WORK/jobs" -mindepth 1 -maxdepth 1 -type d -mtime +60 -exec rm -rf {} + || true
+
+          # Simple health index
+          cat > "$WORK/index.html" <<'HTML'
+          <!doctype html><meta charset="utf-8"><title>120TO78 LAB Media CDN</title>
+          <p>120TO78 LAB Instagram Carousel Media CDN is active.</p>
+          HTML
+
+          git -C "$WORK" add -A
+          if ! git -C "$WORK" diff --cached --quiet; then
+            git -C "$WORK" commit -m "publish carousel ${{ steps.prep.outputs.job_id }}"
+            git -C "$WORK" push origin gh-pages
+          fi
+          echo "Published manifest: ${{ steps.prep.outputs.base_url }}/manifest.json"
