@@ -54,9 +54,21 @@
     "max_value": 5.0,
     "vector_label": "IMPACT VECTOR",
     "bars": [
-      { "label": "평지 걷기", "sub": "100KG+ SAFE", "value": 1.5 },
-      { "label": "경사 걷기", "sub": "INCLINE CARDIO", "value": 2.2 },
-      { "label": "러닝 · 점핑 · 버피", "sub": "OVERLOAD · PAUSE", "value": 5.0 }
+      {
+        "label": "평지 걷기",
+        "sub": "100KG+ SAFE",
+        "value": 1.5
+      },
+      {
+        "label": "경사 걷기",
+        "sub": "INCLINE CARDIO",
+        "value": 2.2
+      },
+      {
+        "label": "러닝 · 점핑 · 버피",
+        "sub": "OVERLOAD · PAUSE",
+        "value": 5.0
+      }
     ]
   },
   "slide4": {
@@ -110,5 +122,6 @@
     "opt2_sub": "경사 걷기 · 주 3–4회 하체 근력 루틴",
     "reply_hint": "댓글에 1 또는 2만 남겨줘. 많이 나오는 고민부터 다음 편으로 다룰게.",
     "save_note": "내일 운동 전 다시 보려면 저장해 둬"
-  }
+  },
+  "include_back_cover": true
 }

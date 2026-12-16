@@ -30,6 +30,7 @@ from templates import (
     render_slide4_html,
     render_slide5_html,
     render_slide6_html,
+    render_slide7_back_cover_html,
 )
 
 
@@ -160,6 +161,9 @@ async def run_render(payload: dict, out_dir: Path, base_url: str, fps: int = 30)
     raw_s1m = payload.get("slide1_motion", True)
     slide1_motion = raw_s1m if isinstance(raw_s1m, bool) else str(raw_s1m).strip().lower() not in ("false", "0", "no", "off")
 
+    raw_bc = payload.get("include_back_cover", False)
+    include_back_cover = raw_bc if isinstance(raw_bc, bool) else str(raw_bc).strip().lower() in ("true", "1", "yes", "on")
+
     photo_uri, photo_meta = resolve_photo_and_meta(str(payload.get("evidence_photo_url") or ""))
     slide2_mode = "photo" if photo_uri else "metric"
     slide2_photo_mode = (
@@ -201,11 +205,20 @@ async def run_render(payload: dict, out_dir: Path, base_url: str, fps: int = 30)
         await render_static_jpg(page, render_slide5_html(payload), out_dir / "05.jpg")
         await render_static_jpg(page, render_slide6_html(payload), out_dir / "06.jpg")
 
+        # Slide 7: Signature B2 Black Brand Closing Back Cover (when enabled)
+        if include_back_cover:
+            await render_static_jpg(page, render_slide7_back_cover_html(payload), out_dir / "07.jpg")
+
         await browser.close()
 
     base = base_url.rstrip("/")
     files = [s1_file, "02.jpg", "03.mp4", "04.jpg", "05.jpg", "06.jpg"]
     types = [s1_type, "IMAGE", "VIDEO", "IMAGE", "IMAGE", "IMAGE"]
+    thumbs = [f"{base}/01_thumb.jpg", f"{base}/02.jpg", f"{base}/03_thumb.jpg", f"{base}/04.jpg", f"{base}/05.jpg", f"{base}/06.jpg"]
+    if include_back_cover:
+        files.append("07.jpg")
+        types.append("IMAGE")
+        thumbs.append(f"{base}/07.jpg")
 
     manifest = {
         "job_id": job_id,
@@ -214,9 +227,11 @@ async def run_render(payload: dict, out_dir: Path, base_url: str, fps: int = 30)
         "slide1_motion": slide1_motion,
         "slide2_mode": slide2_mode,
         "slide2_photo_mode": slide2_photo_mode,
+        "include_back_cover": include_back_cover,
+        "slide_count": len(files),
         "media_urls": [f"{base}/{f}" for f in files],
         "media_types": types,
-        "preview_thumbs": [f"{base}/01_thumb.jpg", f"{base}/02.jpg", f"{base}/03_thumb.jpg", f"{base}/04.jpg", f"{base}/05.jpg", f"{base}/06.jpg"],
+        "preview_thumbs": thumbs,
         "file_sizes_kb": {f: round((out_dir / f).stat().st_size / 1024, 1) for f in files},
         "rendered_at": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
     }

@@ -66,6 +66,12 @@ def fit_headline_size(line1: str, line2: str, base: int = 90) -> int:
     return 60
 
 
+def total_slides_label(data: Dict[str, Any]) -> str:
+    raw = data.get("include_back_cover", False)
+    inc = raw if isinstance(raw, bool) else str(raw).strip().lower() in ("true", "1", "yes", "on")
+    return "07" if inc else "06"
+
+
 # ==============================================================================
 # SLIDE 1: MEANING-FIRST HERO COVER (Static JPG or Option B Motion MP4)
 # ==============================================================================
@@ -312,7 +318,7 @@ def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = Non
               <span style="width:9px;height:9px;background:#1C6B54;display:inline-block;"></span>
               <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;letter-spacing:0.12em;">{folio_label}</span>
             </div>
-            <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">02 / 06</span>
+            <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">02 / {total_slides_label(data)}</span>
           </div>
 
           <div style="position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:center;gap:38px;padding:12px 0;">
@@ -391,7 +397,7 @@ def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = Non
           <span style="width:9px;height:9px;background:#D9432B;display:inline-block;"></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;letter-spacing:0.12em;">CLINICAL STORY // 01</span>
         </div>
-        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">02 / 06</span>
+        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">02 / {total_slides_label(data)}</span>
       </div>
 
       <div style="position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:center;gap:48px;padding:12px 0;">
@@ -524,7 +530,7 @@ def render_slide3_html(data: Dict[str, Any]) -> str:
           <span style="width:9px;height:9px;background:#1C6B54;display:inline-block;"></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;letter-spacing:0.12em;">{folio_tag}</span>
         </div>
-        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">03 / 06</span>
+        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">03 / {total_slides_label(data)}</span>
       </div>
 
       <div style="position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:center;gap:54px;padding:12px 0;">
@@ -688,7 +694,7 @@ def render_slide4_html(data: Dict[str, Any]) -> str:
           <span style="width:9px;height:9px;background:#1C6B54;display:inline-block;"></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;letter-spacing:0.12em;">{folio}</span>
         </div>
-        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">04 / 06</span>
+        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">04 / {total_slides_label(data)}</span>
       </div>
 
       <div style="position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:center;gap:48px;padding:12px 0;">
@@ -803,7 +809,7 @@ def render_slide5_html(data: Dict[str, Any]) -> str:
           <span style="width:9px;height:9px;background:#4FA387;display:inline-block;"></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;letter-spacing:0.14em;color:#8E8D88;">ONE-LINE PRINCIPLE // ISSUE {issue_num}</span>
         </div>
-        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;color:#F4F2EC;">05 / 06</span>
+        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;color:#F4F2EC;">05 / {total_slides_label(data)}</span>
       </div>
 
       <div style="position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:center;gap:56px;padding:18px 0;">
@@ -882,7 +888,7 @@ def render_slide6_html(data: Dict[str, Any]) -> str:
           <span style="width:9px;height:9px;background:#1C6B54;display:inline-block;"></span>
           <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;letter-spacing:0.12em;">READER CHECK // 1-SEC POLL</span>
         </div>
-        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">06 / 06</span>
+        <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">06 / {total_slides_label(data)}</span>
       </div>
 
       <div style="position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:center;gap:50px;padding:14px 0;">
@@ -936,7 +942,86 @@ def render_slide6_html(data: Dict[str, Any]) -> str:
 
       <div style="position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding-top:22px;border-top:1px solid rgba(19,20,22,0.2);">
         <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;color:#4E4D49;">THREADS <strong style="color:#131416;">@120to78_fit</strong> · 매일 연재 중</span>
-        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;letter-spacing:0.08em;color:#1C6B54;">FOLLOW FOR NEXT ISSUE</span>
+        <span style="display:flex;align-items:center;gap:12px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;letter-spacing:0.08em;color:#1C6B54;">{('120TO78 LAB ' + ARROW_THIN) if total_slides_label(data) == '07' else 'FOLLOW FOR NEXT ISSUE'}</span>
+      </div>
+    </div>
+    """)
+
+
+# ==============================================================================
+# SLIDE 7: B2 BLACK MONOGRAPH CLOSING BACK COVER (Red -> Emerald Dual Contrast)
+# ==============================================================================
+def render_slide7_back_cover_html(data: Dict[str, Any]) -> str:
+    bc = data.get("back_cover", {}) if isinstance(data.get("back_cover"), dict) else {}
+    issue_num = esc(data.get("issue_number", "01"), "01")
+    eyebrow = esc(bc.get("eyebrow_en"), "Stop Breaking. Start Building.")
+    slogan_red = esc(bc.get("slogan_line1_accent"), "살만 빼는")
+    slogan_l1_tail = esc(bc.get("slogan_line1_tail"), "운동 말고,")
+    slogan_l2 = esc(bc.get("slogan_line2"), "몸이 오래 버티는 기준.")
+    handle = esc(bc.get("handle"), "@120to78_fit")
+    subtitle = esc(bc.get("subtitle"), "9년 차 물리치료사 · 트레이너가 기록하는 관절·운동·식단 기준")
+    follow_sub = esc(bc.get("follow_sub"), "매주 수·토 새 리포트 받기")
+    save_sub = esc(bc.get("save_sub"), "운동 전 꺼내 보려면 저장")
+
+    return wrap_doc(f"""
+    <div class="kr" style="position:relative;width:1080px;height:1350px;background:#0C0D0F;color:#F4F2EC;padding:56px;display:flex;flex-direction:column;">
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 28% 36%, rgba(217,67,43,0.065) 0%, transparent 45%), radial-gradient(circle at 72% 58%, rgba(79,163,135,0.10) 0%, transparent 50%);pointer-events:none;"></div>
+      {GRAIN_DARK}
+
+      <div style="position:relative;z-index:10;flex:1;border:1px solid rgba(244,242,236,0.14);padding:54px 62px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
+        <!-- Top Brand Stamp -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <div style="display:inline-flex;align-items:center;gap:12px;">
+            <span style="width:8px;height:8px;background:#D9432B;display:inline-block;"></span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;letter-spacing:0.2em;color:#E6E4DE;">120TO78 LAB · ARCHIVE</span>
+            <span style="width:8px;height:8px;background:#53B896;display:inline-block;"></span>
+          </div>
+          <span class="tab" style="font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:0.16em;color:rgba(244,242,236,0.4);">ISSUE {issue_num} · CLOSING COVER</span>
+        </div>
+
+        <!-- Center Dual-Contrast Slogan + Calibration Beam + Handle -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:42px;">
+          <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:44px;color:#A8A7A1;">
+            {eyebrow}
+          </div>
+
+          <h2 style="font-family:'Paperlogy',sans-serif;font-weight:700;font-size:66px;line-height:1.3;letter-spacing:-0.03em;color:#F4F2EC;">
+            <span style="color:#E05D47;">{slogan_red}</span> {slogan_l1_tail}<br/>
+            <span style="color:#53B896;">{slogan_l2}</span>
+          </h2>
+
+          <!-- Signature Front-Cover Calibration Beam -->
+          <div style="width:520px;display:flex;align-items:center;gap:16px;">
+            <span class="tab" style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:#D9432B;letter-spacing:0.1em;">120KG</span>
+            <div style="flex:1;height:2px;background:linear-gradient(90deg, #D9432B 0%, #53B896 100%);position:relative;">
+              <span style="position:absolute;left:0;top:-4px;width:10px;height:10px;border-radius:50%;background:#D9432B;"></span>
+              <span style="position:absolute;right:0;top:-4px;width:10px;height:10px;border-radius:50%;background:#53B896;"></span>
+            </div>
+            <span class="tab" style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:#53B896;letter-spacing:0.1em;">78KG · 5Y</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:94px;line-height:0.92;letter-spacing:0.05em;color:#F4F2EC;">
+              {handle}
+            </div>
+            <div style="font-family:'Pretendard',sans-serif;font-weight:400;font-size:24px;color:#9A9993;">
+              {subtitle}
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Action Strip -->
+        <div style="border-top:1px solid rgba(244,242,236,0.14);padding-top:30px;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;letter-spacing:0.16em;color:#53B896;">+ FOLLOW</span>
+            <span style="font-family:'Pretendard',sans-serif;font-size:22px;color:#E6E4DE;">{follow_sub}</span>
+          </div>
+          <div style="height:48px;background:rgba(244,242,236,0.14);"></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;letter-spacing:0.16em;color:#E05D47;">BOOKMARK</span>
+            <span style="font-family:'Pretendard',sans-serif;font-size:22px;color:#E6E4DE;">{save_sub}</span>
+          </div>
+        </div>
       </div>
     </div>
     """)
