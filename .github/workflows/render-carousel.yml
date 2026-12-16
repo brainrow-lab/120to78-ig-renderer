@@ -2,11 +2,11 @@ name: Render Master v3 IG Carousel & Reels
 
 on:
   repository_dispatch:
-    types: [render_carousel, render_reel]
+    types: [render_carousel, render_reel, extract_keyframes]
   workflow_dispatch:
     inputs:
       mode:
-        description: "Render mode (carousel or reel)"
+        description: "Render mode (carousel, reel, or keyframes)"
         required: false
         default: "carousel"
       job_id:
@@ -38,22 +38,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Cache Playwright browsers
-        id: pw-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-v1
-
-      - name: Install dependencies (Playwright + Pillow + FFmpeg)
-        run: |
-          pip install --quiet playwright==1.49.1 pillow
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
-            playwright install chromium
-          fi
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
-
       - name: Prepare payload, mode & job ID
         id: prep
         env:
@@ -82,7 +66,10 @@ jobs:
                   data = raw_dispatch
               if top_job_id and not data.get("job_id"):
                   data["job_id"] = top_job_id
-              if dispatch_action == "render_reel" or str(data.get("render_mode") or "").lower() == "reel":
+              mode_field = str(data.get("render_mode") or data.get("mode") or "").strip().lower()
+              if dispatch_action == "extract_keyframes" or mode_field == "keyframes":
+                  render_mode = "keyframes"
+              elif dispatch_action == "render_reel" or mode_field == "reel":
                   render_mode = "reel"
           else:
               b64 = (os.environ.get("INPUT_B64") or "").strip()
@@ -92,7 +79,11 @@ jobs:
                   data = json.loads(Path("sample_payload.json").read_text(encoding="utf-8"))
               if (os.environ.get("INPUT_JOB_ID") or "").strip():
                   data["job_id"] = os.environ["INPUT_JOB_ID"].strip()
-              if (os.environ.get("INPUT_MODE") or "").strip().lower() == "reel" or str(data.get("render_mode") or "").lower() == "reel":
+              in_mode = (os.environ.get("INPUT_MODE") or "").strip().lower()
+              mode_field = str(data.get("render_mode") or data.get("mode") or "").strip().lower()
+              if in_mode == "keyframes" or mode_field == "keyframes":
+                  render_mode = "keyframes"
+              elif in_mode == "reel" or mode_field == "reel":
                   render_mode = "reel"
 
           raw_id = str(data.get("job_id") or data.get("ig_row_id") or dt.datetime.now(dt.timezone.utc).strftime("job_%Y%m%d_%H%M%S"))
@@ -111,9 +102,37 @@ jobs:
           print(f"Prepared mode={render_mode} | job_id={safe_id} | base_url={base_url}")
           PY
 
-      - name: Render Master v3 Carousel or 9:16 Reels v2
+      - name: Cache Playwright browsers
+        if: steps.prep.outputs.render_mode != 'keyframes'
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-v1
+
+      - name: Install dependencies (Playwright + Pillow + FFmpeg)
         run: |
-          if [ "${{ steps.prep.outputs.render_mode }}" = "reel" ]; then
+          if [ "${{ steps.prep.outputs.render_mode }}" = "keyframes" ]; then
+            pip install --quiet pillow
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg >/dev/null
+          else
+            pip install --quiet playwright==1.49.1 pillow
+            if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+              playwright install chromium
+            fi
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
+          fi
+
+      - name: Render Carousel, 9:16 Reels v2, or Viral Keyframes Sheet
+        run: |
+          if [ "${{ steps.prep.outputs.render_mode }}" = "keyframes" ]; then
+            python3 renderer/extract_keyframes.py \
+              --payload /tmp/payload.json \
+              --out-dir /tmp/rendered_job \
+              --base-url "${{ steps.prep.outputs.base_url }}"
+          elif [ "${{ steps.prep.outputs.render_mode }}" = "reel" ]; then
             python3 renderer/reels_renderer.py \
               --payload /tmp/payload.json \
               --out-dir /tmp/rendered_job \
