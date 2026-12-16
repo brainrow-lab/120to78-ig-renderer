@@ -84,10 +84,10 @@ def render_slide1_html(data: Dict[str, Any], is_motion: bool = True) -> str:
     eyebrow_en = esc(s1.get("eyebrow_en"), "Weight-Adjusted Exercise Guide")
     note_tag = esc(s1.get("note_tag"), "PT 9Y NOTE")
     line1_raw = str(s1.get("headline_line1") or "100kg 때 하던 운동,").strip()
-    line2_raw = str(s1.get("headline_line2") or "80kg 땐 달랐어야 해.").strip()
+    line2_raw = str(s1.get("headline_line2") or "80kg 땐 달라야 해요.").strip()
     h1_size = fit_headline_size(line1_raw, line2_raw, 90)
 
-    sub1 = esc(s1.get("subcopy_line1"), "체중이 바뀌었는데 운동을 그대로 두면, 관절이 먼저 무너져.")
+    sub1 = esc(s1.get("subcopy_line1"), "체중이 바뀌었는데 운동을 그대로 두면 관절이 먼저 무너져요.")
     sub2_prefix_raw = esc(s1.get("subcopy_line2_prefix"), "직접 42kg 빼며 정리한")
     sub2_prefix = f"{sub2_prefix_raw} " if sub2_prefix_raw else ""
     sub2_bold = esc(s1.get("subcopy_line2_bold"), "체중 구간별 안전 운동 기준.")
@@ -260,7 +260,7 @@ def render_slide1_html(data: Dict[str, Any], is_motion: bool = True) -> str:
 def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = None, photo_meta: Optional[Dict[str, Any]] = None) -> str:
     s2 = data.get("slide2", {})
     meta = photo_meta or {}
-    key_point = esc(s2.get("key_point"), "체중 구간에 맞지 않는 운동이 무릎을 먼저 망가뜨린다.")
+    key_point = esc(s2.get("key_point"), "체중 구간에 맞지 않는 운동이 무릎을 먼저 망가뜨려요.")
     pillar = esc(data.get("pillar", "안전운동"), "안전운동")
 
     if photo_data_uri:
@@ -283,10 +283,10 @@ def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = Non
 
         eyebrow = esc(s2.get("eyebrow_en"), default_eyebrow)
         h2_l1 = esc(s2.get("headline_line1"), "120에서 78까지 직접 빼며")
-        h2_l2 = esc(s2.get("headline_line2") or (str(s2.get("headline_accent") or "") + str(s2.get("headline_line2_tail") or "")), "무릎으로 먼저 배운 기준이야.")
+        h2_l2 = esc(s2.get("headline_line2") or (str(s2.get("headline_accent") or "") + str(s2.get("headline_line2_tail") or "")), "무릎으로 먼저 배운 기준이에요.")
         fig_cap = esc(s2.get("fig_caption"), default_fig_cap)
         fig_meta = esc(s2.get("fig_meta"), default_fig_meta)
-        body1 = esc(s2.get("body_line1") or s2.get("body_summary"), "체중이 무거울 때 무작정 뛰다가 앞무릎이 먼저 신호를 줬거든.")
+        body1 = esc(s2.get("body_line1") or s2.get("body_summary"), "체중이 무거울 때 무작정 뛰다가 앞무릎이 먼저 신호를 줬거든요.")
         body2 = esc(s2.get("body_line2"), "")
 
         # Badges: NEVER show fake BEFORE/AFTER badges on scene photos or unbadged custom photos!
@@ -363,7 +363,7 @@ def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = Non
     eyebrow = esc(s2.get("eyebrow_en"), "Field Observation")
     h2_l1 = esc(s2.get("headline_line1"), "체중이 무거울 땐 뛰는 것보다")
     h2_accent = esc(s2.get("headline_accent"), "평지·경사 걷기")
-    h2_tail = esc(s2.get("headline_line2_tail"), "가 훨씬 안전해.")
+    h2_tail = esc(s2.get("headline_line2_tail"), "가 훨씬 안전해요.")
     # Fallback if headline_accent wasn't split
     if not s2.get("headline_accent") and s2.get("headline_line2"):
         h2_line2_html = f'<span style="color:#1C6B54;">{esc(s2.get("headline_line2"))}</span>'
@@ -376,7 +376,7 @@ def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = Non
     l_val = esc(m_left.get("value"), "5.0")
     l_unit = esc(m_left.get("unit"), "×")
     l_title = esc(m_left.get("title"), "뛰는 순간 앞무릎 착지 하중")
-    l_desc = esc(m_left.get("desc"), "살 빼려다 관절이 먼저 버티지 못해")
+    l_desc = esc(m_left.get("desc"), "살 빼려다 관절이 먼저 버티지 못해요")
 
     r_tag = esc(m_right.get("tag"), "02 · SAFE SHIFT")
     r_val = esc(m_right.get("value"), "≤2.2")
@@ -384,7 +384,7 @@ def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = Non
     r_title = esc(m_right.get("title"), "평지·경사 걷기 안전 하중")
     r_desc = esc(m_right.get("desc"), "감량 후엔 근력 50분으로 반드시 전환")
 
-    body_text = esc(s2.get("body_summary") or s2.get("body_line1"), "병원에서 무릎 아파 오시는 분들 대부분이 체중 구간에 안 맞는 운동부터 시작하셨어.")
+    body_text = esc(s2.get("body_summary") or s2.get("body_line1"), "병원에서 무릎이 아파 오시는 분들 대부분이 체중 구간에 안 맞는 운동부터 시작하셨어요.")
 
     return wrap_doc(f"""
     <div class="kr" style="position:relative;width:1080px;height:1350px;background:#EBE9E3;color:#131416;padding:66px 76px 62px;display:flex;flex-direction:column;justify-content:space-between;">
@@ -455,8 +455,8 @@ def render_slide3_html(data: Dict[str, Any]) -> str:
     eyebrow = esc(s3.get("eyebrow_en"), "Patellofemoral Compression")
     h2_l1 = esc(s3.get("headline_line1"), "뛸 때 앞무릎에")
     h2_l2 = esc(s3.get("headline_line2"), "충격이 꽂히는 이유")
-    body1 = esc(s3.get("body_line1"), "무릎 뚜껑뼈와 허벅지 뼈가 맞닿는 관절이야.")
-    body2 = esc(s3.get("body_line2"), "체중이 무거울수록 착지 충격이 배수로 꽂혀.")
+    body1 = esc(s3.get("body_line1"), "무릎 뚜껑뼈와 허벅지 뼈가 맞닿는 관절이에요.")
+    body2 = esc(s3.get("body_line2"), "체중이 무거울수록 착지 충격이 배수로 꽂혀요.")
 
     fig_title = esc(s3.get("chart_title"), "FIG. 03 — JOINT LOAD BY MOVEMENT")
     unit = str(s3.get("unit") or "×")
@@ -671,7 +671,7 @@ def render_slide4_html(data: Dict[str, Any]) -> str:
     folio = esc(s4.get("folio_tag"), "PRESCRIPTION MATRIX // STEP SHIFT")
     eyebrow = esc(s4.get("eyebrow_en"), "Clinical Exercise Prescription")
     h2_l1 = esc(s4.get("headline_line1"), "체중이 바뀌면")
-    h2_l2 = esc(s4.get("headline_line2"), "운동 기준도 바뀐다")
+    h2_l2 = esc(s4.get("headline_line2"), "운동 기준도 바뀌어요")
 
     l_stage = esc(s4.get("left_stage"), "100+ KG")
     l_tag = esc(s4.get("left_stage_sub"), "PROTECT")
@@ -681,7 +681,7 @@ def render_slide4_html(data: Dict[str, Any]) -> str:
     stop_row = s4.get("row_stop", {})
     core_row = s4.get("row_core", {})
     goal_row = s4.get("row_goal", {})
-    stop_rule = esc(s4.get("stop_rule"), "관절이 찝히거나 찌릿하면 구간 상관없이 즉시 멈춰야 해.")
+    stop_rule = esc(s4.get("stop_rule"), "관절이 찝히거나 찌릿하면 구간 상관없이 즉시 멈추셔야 해요.")
 
     return wrap_doc(f"""
     <div class="kr" style="position:relative;width:1080px;height:1350px;background:#EBE9E3;color:#131416;padding:66px 76px 62px;display:flex;flex-direction:column;justify-content:space-between;">
@@ -794,7 +794,7 @@ def render_slide5_html(data: Dict[str, Any]) -> str:
     m1_sub = esc(s5.get("mode1_sub"), "평지 · 경사 걷기")
     m2_title = esc(s5.get("mode2_title"), "80 KG")
     m2_sub = esc(s5.get("mode2_sub"), "주 3–4회 근력 50분")
-    note = esc(s5.get("footer_note"), "운동도 내 체중에 맞게 갈아입어야 관절이 끝까지 버틴다.")
+    note = esc(s5.get("footer_note"), "운동도 체중에 맞게 갈아입어야 관절이 끝까지 버텨요.")
 
     return wrap_doc(f"""
     <div class="kr" style="position:relative;width:1080px;height:1350px;background:#111214;color:#F4F2EC;padding:66px 76px 62px;display:flex;flex-direction:column;justify-content:space-between;">
@@ -868,14 +868,14 @@ def render_slide5_html(data: Dict[str, Any]) -> str:
 def render_slide6_html(data: Dict[str, Any]) -> str:
     s6 = data.get("slide6", {})
     eyebrow = esc(s6.get("eyebrow_en"), "Your Current Routine")
-    q1 = esc(s6.get("question_line1"), "지금 내 운동은")
-    q2 = esc(s6.get("question_line2"), "어느 쪽에 가까워?")
+    q1 = esc(s6.get("question_line1"), "지금 운동은")
+    q2 = esc(s6.get("question_line2"), "어느 쪽에 가까우세요?")
     opt1_t = esc(s6.get("opt1_title"), "뛰는 운동 위주")
     opt1_s = esc(s6.get("opt1_sub"), "러닝 · 점핑 · 버피 등 고충격 유산소")
     opt2_t = esc(s6.get("opt2_title"), "걷기 · 근력 위주")
     opt2_s = esc(s6.get("opt2_sub"), "경사 걷기 · 주 3–4회 하체 근력 루틴")
-    reply_hint = esc(s6.get("reply_hint"), "댓글에 1 또는 2만 남겨줘. 많이 나오는 고민부터 다음 편으로 다룰게.")
-    save_note = esc(s6.get("save_note"), "내일 운동 전 다시 보려면 저장해 둬")
+    reply_hint = esc(s6.get("reply_hint"), "댓글에 1 또는 2만 남겨주세요. 많이 나오는 고민부터 다음 편으로 다뤄드릴게요.")
+    save_note = esc(s6.get("save_note"), "내일 운동 전 다시 보려면 저장해 두세요")
 
     return wrap_doc(f"""
     <div class="kr" style="position:relative;width:1080px;height:1350px;background:#EBE9E3;color:#131416;padding:66px 76px 62px;display:flex;flex-direction:column;justify-content:space-between;">

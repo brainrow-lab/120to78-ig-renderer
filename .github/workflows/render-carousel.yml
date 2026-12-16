@@ -1,10 +1,14 @@
-name: Render Master v3 IG Carousel
+name: Render Master v3 IG Carousel & Reels
 
 on:
   repository_dispatch:
-    types: [render_carousel]
+    types: [render_carousel, render_reel]
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Render mode (carousel or reel)"
+        required: false
+        default: "carousel"
       job_id:
         description: "Unique Job ID (e.g. IG-2026-W51-01)"
         required: false
@@ -41,19 +45,21 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-v1
 
-      - name: Install dependencies (Playwright + FFmpeg)
+      - name: Install dependencies (Playwright + Pillow + FFmpeg)
         run: |
-          pip install --quiet playwright==1.49.1
+          pip install --quiet playwright==1.49.1 pillow
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
             playwright install chromium
           fi
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
 
-      - name: Prepare payload & job ID
+      - name: Prepare payload, mode & job ID
         id: prep
         env:
           DISPATCH_PAYLOAD: ${{ toJson(github.event.client_payload) }}
+          DISPATCH_ACTION: ${{ github.event.action }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
           INPUT_JOB_ID: ${{ github.event.inputs.job_id }}
           INPUT_B64: ${{ github.event.inputs.payload_b64 }}
         run: |
@@ -62,12 +68,22 @@ jobs:
           from pathlib import Path
 
           event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+          dispatch_action = os.environ.get("DISPATCH_ACTION", "").strip().lower()
+          render_mode = "carousel"
+
           if event_name == "repository_dispatch":
-              data = json.loads(os.environ.get("DISPATCH_PAYLOAD") or "{}")
-              if isinstance(data.get("payload"), dict):
-                  data = data["payload"]
-              elif "payload_b64" in data and data["payload_b64"]:
-                  data = json.loads(base64.b64decode(data["payload_b64"]).decode("utf-8"))
+              raw_dispatch = json.loads(os.environ.get("DISPATCH_PAYLOAD") or "{}")
+              top_job_id = raw_dispatch.get("job_id")
+              if isinstance(raw_dispatch.get("payload"), dict):
+                  data = raw_dispatch["payload"]
+              elif "payload_b64" in raw_dispatch and raw_dispatch["payload_b64"]:
+                  data = json.loads(base64.b64decode(raw_dispatch["payload_b64"]).decode("utf-8"))
+              else:
+                  data = raw_dispatch
+              if top_job_id and not data.get("job_id"):
+                  data["job_id"] = top_job_id
+              if dispatch_action == "render_reel" or str(data.get("render_mode") or "").lower() == "reel":
+                  render_mode = "reel"
           else:
               b64 = (os.environ.get("INPUT_B64") or "").strip()
               if b64:
@@ -76,6 +92,8 @@ jobs:
                   data = json.loads(Path("sample_payload.json").read_text(encoding="utf-8"))
               if (os.environ.get("INPUT_JOB_ID") or "").strip():
                   data["job_id"] = os.environ["INPUT_JOB_ID"].strip()
+              if (os.environ.get("INPUT_MODE") or "").strip().lower() == "reel" or str(data.get("render_mode") or "").lower() == "reel":
+                  render_mode = "reel"
 
           raw_id = str(data.get("job_id") or data.get("ig_row_id") or dt.datetime.now(dt.timezone.utc).strftime("job_%Y%m%d_%H%M%S"))
           safe_id = re.sub(r"[^A-Za-z0-9._-]", "_", raw_id)
@@ -89,16 +107,25 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"job_id={safe_id}\n")
               out.write(f"base_url={base_url}\n")
-          print(f"Prepared job_id={safe_id} | base_url={base_url}")
+              out.write(f"render_mode={render_mode}\n")
+          print(f"Prepared mode={render_mode} | job_id={safe_id} | base_url={base_url}")
           PY
 
-      - name: Render 6-slide Master v3 Option B Carousel
+      - name: Render Master v3 Carousel or 9:16 Reels v2
         run: |
-          python3 renderer/render_carousel.py \
-            --payload /tmp/payload.json \
-            --out-dir /tmp/rendered_job \
-            --base-url "${{ steps.prep.outputs.base_url }}" \
-            --fps 30
+          if [ "${{ steps.prep.outputs.render_mode }}" = "reel" ]; then
+            python3 renderer/reels_renderer.py \
+              --payload /tmp/payload.json \
+              --out-dir /tmp/rendered_job \
+              --base-url "${{ steps.prep.outputs.base_url }}" \
+              --fps 30
+          else
+            python3 renderer/render_carousel.py \
+              --payload /tmp/payload.json \
+              --out-dir /tmp/rendered_job \
+              --base-url "${{ steps.prep.outputs.base_url }}" \
+              --fps 30
+          fi
 
       - name: Publish rendered media to gh-pages branch
         run: |
@@ -135,7 +162,7 @@ jobs:
 
           git -C "$WORK" add -A
           if ! git -C "$WORK" diff --cached --quiet; then
-            git -C "$WORK" commit -m "publish carousel ${{ steps.prep.outputs.job_id }}"
+            git -C "$WORK" commit -m "publish ${{ steps.prep.outputs.render_mode }} ${{ steps.prep.outputs.job_id }}"
             git -C "$WORK" push origin gh-pages
           fi
           echo "Published manifest: ${{ steps.prep.outputs.base_url }}/manifest.json"
