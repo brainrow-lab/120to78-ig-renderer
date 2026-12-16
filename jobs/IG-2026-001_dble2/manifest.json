@@ -1,0 +1,40 @@
+{
+  "job_id": "IG-2026-001_dble2",
+  "status": "ok",
+  "template_version": "master_v3_option_b",
+  "slide1_motion": true,
+  "slide2_mode": "metric",
+  "media_urls": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/01.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/02.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/03.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/04.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/05.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/06.jpg"
+  ],
+  "media_types": [
+    "VIDEO",
+    "IMAGE",
+    "VIDEO",
+    "IMAGE",
+    "IMAGE",
+    "IMAGE"
+  ],
+  "preview_thumbs": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/01_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/02.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/03_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/04.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/05.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-001_dble2/06.jpg"
+  ],
+  "file_sizes_kb": {
+    "01.mp4": 1378.3,
+    "02.jpg": 150.3,
+    "03.mp4": 1063.8,
+    "04.jpg": 166.6,
+    "05.jpg": 199.9,
+    "06.jpg": 140.2
+  },
+  "rendered_at": "2026-12-16T00:06:30.051060Z"
+}
