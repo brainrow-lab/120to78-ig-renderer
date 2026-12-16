@@ -1,0 +1,20 @@
+{
+  "job_id": "reel_smoke_v2",
+  "status": "ok",
+  "mode": "reel",
+  "template_version": "master_v3_reels_v2",
+  "duration_sec": 18.0,
+  "fps": 30,
+  "slide2_mode": "metric",
+  "video_url": "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/reel_smoke_v2/reel.mp4",
+  "cover_url": "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/reel_smoke_v2/reel_cover.jpg",
+  "media_urls": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/reel_smoke_v2/reel.mp4"
+  ],
+  "media_types": [
+    "VIDEO"
+  ],
+  "file_size_mb": 5.37,
+  "elapsed_sec": 62.7,
+  "rendered_at": "2026-12-16T06:42:04.288923Z"
+}
