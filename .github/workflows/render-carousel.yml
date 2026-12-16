@@ -116,11 +116,15 @@ jobs:
           fi
 
           touch "$WORK/.nojekyll"
+          if [ -d "assets" ]; then
+            mkdir -p "$WORK/assets"
+            cp -r assets/* "$WORK/assets/"
+          fi
           mkdir -p "$WORK/jobs/${{ steps.prep.outputs.job_id }}"
           rm -rf "$WORK/jobs/${{ steps.prep.outputs.job_id }}"/*
           cp -r /tmp/rendered_job/* "$WORK/jobs/${{ steps.prep.outputs.job_id }}/"
 
-          # Auto-prune jobs older than 60 days to keep gh-pages lean forever
+          # Auto-prune jobs older than 60 days to keep gh-pages lean forever (assets/ is NEVER pruned)
           find "$WORK/jobs" -mindepth 1 -maxdepth 1 -type d -mtime +60 -exec rm -rf {} + || true
 
           # Simple health index

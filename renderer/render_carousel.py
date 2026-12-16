@@ -33,12 +33,54 @@ from templates import (
 )
 
 
-def fetch_photo_as_data_uri(url_or_path: str) -> Optional[str]:
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ASSETS_DIR = REPO_ROOT / "assets"
+
+
+def load_asset_catalog() -> dict:
+    cat_path = ASSETS_DIR / "catalog.json"
+    if not cat_path.exists():
+        return {}
+    try:
+        raw = json.loads(cat_path.read_text(encoding="utf-8"))
+        by_key = {}
+        for item in raw.get("photos", []):
+            for k in (item.get("id"), item.get("filename"), item.get("url"), f"assets/{item.get('filename')}"):
+                if k:
+                    by_key[str(k).strip()] = item
+        return by_key
+    except Exception:
+        return {}
+
+
+def resolve_photo_and_meta(url_or_path: str) -> tuple[Optional[str], dict]:
     src = (url_or_path or "").strip()
     if not src:
-        return None
+        return None, {}
+    catalog = load_asset_catalog()
+    meta = catalog.get(src, {})
+
+    # Instant local lookup for bundled assets/ (works offline & avoids CDN latency during GitHub Actions!)
+    local_candidate = None
+    if meta and meta.get("filename"):
+        cand = ASSETS_DIR / meta["filename"]
+        if cand.exists():
+            local_candidate = cand
+    elif "/assets/" in src:
+        fname = src.split("/assets/", 1)[1].split("?", 1)[0].strip()
+        cand = ASSETS_DIR / fname
+        if cand.exists():
+            local_candidate = cand
+            meta = catalog.get(fname, meta)
+
+    if local_candidate is not None:
+        raw = local_candidate.read_bytes()
+        ext = local_candidate.suffix.lower()
+        ctype = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
+        return f"data:{ctype};base64," + base64.b64encode(raw).decode("ascii"), meta
+
     if src.startswith("data:image/"):
-        return src
+        return src, meta
     try:
         if src.startswith(("http://", "https://")):
             req = urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0 (120to78-ig-renderer)"})
@@ -50,16 +92,16 @@ def fetch_photo_as_data_uri(url_or_path: str) -> Optional[str]:
         else:
             p = Path(src)
             if not p.exists():
-                return None
+                return None, meta
             raw = p.read_bytes()
             ext = p.suffix.lower()
             ctype = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
         if len(raw) < 256:
-            return None
-        return f"data:{ctype};base64," + base64.b64encode(raw).decode("ascii")
+            return None, meta
+        return f"data:{ctype};base64," + base64.b64encode(raw).decode("ascii"), meta
     except Exception as exc:
         print(f"[warn] Evidence photo fetch failed ({src}): {exc}; falling back to Type 2B metric card.")
-        return None
+        return None, meta
 
 
 async def render_static_jpg(page, html_str: str, out_jpg: Path) -> None:
@@ -118,8 +160,12 @@ async def run_render(payload: dict, out_dir: Path, base_url: str, fps: int = 30)
     raw_s1m = payload.get("slide1_motion", True)
     slide1_motion = raw_s1m if isinstance(raw_s1m, bool) else str(raw_s1m).strip().lower() not in ("false", "0", "no", "off")
 
-    photo_uri = fetch_photo_as_data_uri(str(payload.get("evidence_photo_url") or ""))
+    photo_uri, photo_meta = resolve_photo_and_meta(str(payload.get("evidence_photo_url") or ""))
     slide2_mode = "photo" if photo_uri else "metric"
+    slide2_photo_mode = (
+        str(payload.get("slide2", {}).get("photo_mode") or payload.get("photo_mode") or photo_meta.get("photo_mode") or "proof")
+        if photo_uri else "none"
+    )
 
     exec_path = os.environ.get("CHROME_EXECUTABLE_PATH")
     if not exec_path and Path("/usr/bin/google-chrome").exists():
@@ -144,8 +190,8 @@ async def run_render(payload: dict, out_dir: Path, base_url: str, fps: int = 30)
             shutil.copy2(out_dir / "01.jpg", out_dir / "01_thumb.jpg")
             s1_file, s1_type = "01.jpg", "IMAGE"
 
-        # Slide 2: Auto 2A (photo) vs 2B (metric)
-        await render_static_jpg(page, render_slide2_html(payload, photo_data_uri=photo_uri), out_dir / "02.jpg")
+        # Slide 2: Auto 2A (photo: scene vs proof) vs 2B (metric)
+        await render_static_jpg(page, render_slide2_html(payload, photo_data_uri=photo_uri, photo_meta=photo_meta), out_dir / "02.jpg")
 
         # Slide 3: Safe-Zone Breach Biomechanics MP4
         await render_motion_mp4(page, render_slide3_html(payload), out_dir / "03.mp4", duration=4.2, fps=fps, thumb_jpg=out_dir / "03_thumb.jpg")
@@ -167,6 +213,7 @@ async def run_render(payload: dict, out_dir: Path, base_url: str, fps: int = 30)
         "template_version": "master_v3_option_b",
         "slide1_motion": slide1_motion,
         "slide2_mode": slide2_mode,
+        "slide2_photo_mode": slide2_photo_mode,
         "media_urls": [f"{base}/{f}" for f in files],
         "media_types": types,
         "preview_thumbs": [f"{base}/01_thumb.jpg", f"{base}/02.jpg", f"{base}/03_thumb.jpg", f"{base}/04.jpg", f"{base}/05.jpg", f"{base}/06.jpg"],

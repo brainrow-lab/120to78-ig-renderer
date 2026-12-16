@@ -251,24 +251,55 @@ def render_slide1_html(data: Dict[str, Any], is_motion: bool = True) -> str:
 # ==============================================================================
 # SLIDE 2: AUTO-BRANCHING EVIDENCE (2A Real Photo vs 2B Clinical Metric Contrast)
 # ==============================================================================
-def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = None) -> str:
+def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = None, photo_meta: Optional[Dict[str, Any]] = None) -> str:
     s2 = data.get("slide2", {})
+    meta = photo_meta or {}
     key_point = esc(s2.get("key_point"), "체중 구간에 맞지 않는 운동이 무릎을 먼저 망가뜨린다.")
+    pillar = esc(data.get("pillar", "안전운동"), "안전운동")
 
     if photo_data_uri:
-        # TYPE 2A: Real Proof Photograph Edition
-        eyebrow = esc(s2.get("eyebrow_en"), "Personal Clinical Record")
+        # TYPE 2A: Honest Scene Photo ("scene") vs Real Personal Proof ("proof")
+        photo_url = str(data.get("evidence_photo_url") or "")
+        inferred_mode = str(meta.get("photo_mode") or "").strip().lower()
+        if not inferred_mode:
+            if "scene_" in photo_url:
+                inferred_mode = "scene"
+            elif "real_scale_120to78" in photo_url:
+                inferred_mode = "proof"
+            else:
+                inferred_mode = "proof"
+        photo_mode = str(s2.get("photo_mode") or data.get("photo_mode") or inferred_mode).strip().lower()
+        is_scene = (photo_mode == "scene")
+
+        default_eyebrow = "Field Context" if is_scene else "Personal Clinical Record"
+        default_fig_cap = str(meta.get("fig_caption_default") or ("FIG. 01 — FIELD CONTEXT SCENE" if is_scene else "FIG. 01 — REAL FIELD RECORD"))
+        default_fig_meta = str(meta.get("fig_meta_default") or (pillar if is_scene else "120.0 → 78.0 KG (5Y MAINTAINED)"))
+
+        eyebrow = esc(s2.get("eyebrow_en"), default_eyebrow)
         h2_l1 = esc(s2.get("headline_line1"), "120에서 78까지 직접 빼며")
-        h2_l2 = esc(s2.get("headline_line2"), "무릎으로 먼저 배운 기준이야.")
-        fig_cap = esc(s2.get("fig_caption"), "FIG. 01 — REAL FIELD RECORD")
-        fig_meta = esc(s2.get("fig_meta"), "120.0 → 78.0 KG (5Y MAINTAINED)")
-        b_left = esc(s2.get("photo_badge_left"), "BEFORE · 120.0")
-        b_right = esc(s2.get("photo_badge_right"), "NOW · 78.0 (5Y)")
-        body1 = esc(s2.get("body_line1"), "체중이 무거울 때 무작정 뛰다가 앞무릎이 먼저 신호를 줬거든.")
-        body2 = esc(s2.get("body_line2"), "걷기로 체중을 내린 뒤, 근력으로 전환하면서 5년째 안 돌아왔어.")
+        h2_l2 = esc(s2.get("headline_line2") or (str(s2.get("headline_accent") or "") + str(s2.get("headline_line2_tail") or "")), "무릎으로 먼저 배운 기준이야.")
+        fig_cap = esc(s2.get("fig_caption"), default_fig_cap)
+        fig_meta = esc(s2.get("fig_meta"), default_fig_meta)
+        body1 = esc(s2.get("body_line1") or s2.get("body_summary"), "체중이 무거울 때 무작정 뛰다가 앞무릎이 먼저 신호를 줬거든.")
+        body2 = esc(s2.get("body_line2"), "")
+
+        # Badges: NEVER show fake BEFORE/AFTER badges on scene photos or unbadged custom photos!
+        raw_b_left = str(s2.get("photo_badge_left") or "").strip()
+        raw_b_right = str(s2.get("photo_badge_right") or "").strip()
+        if not is_scene and "real_scale_120to78" in photo_url and "photo_badge_left" not in s2 and "photo_badge_right" not in s2:
+            raw_b_left = "BEFORE · 120.0"
+            raw_b_right = "NOW · 78.0 (5Y)"
+        b_left = "" if is_scene else html.escape(raw_b_left)
+        b_right = "" if is_scene else html.escape(raw_b_right)
+
+        folio_label = f"FIELD SCENE // {pillar}" if is_scene else "FIELD EVIDENCE // REAL CASE"
+        obj_pos = esc(s2.get("photo_position") or meta.get("object_position"), "center center")
+        img_contrast = "1.04" if is_scene else "1.06"
+        h2_size = 54 if max(len(str(s2.get("headline_line1") or "")), len(str(s2.get("headline_line2") or ""))) >= 14 else 56
 
         left_badge_html = f'<div style="position:absolute;top:14px;left:18px;font-family:\'IBM Plex Mono\',monospace;font-size:15px;color:rgba(244,242,236,0.75);background:rgba(17,18,20,0.72);padding:4px 10px;">{b_left}</div>' if b_left else ""
         right_badge_html = f'<div style="position:absolute;top:14px;right:18px;font-family:\'IBM Plex Mono\',monospace;font-size:15px;font-weight:600;color:#4FA387;background:rgba(17,18,20,0.82);padding:4px 10px;">{b_right}</div>' if b_right else ""
+        body2_html = f'<br/><span style="color:#5A5955;font-weight:400;">{body2}</span>' if body2 else ""
 
         return wrap_doc(f"""
         <div class="kr" style="position:relative;width:1080px;height:1350px;background:#EBE9E3;color:#131416;padding:66px 76px 62px;display:flex;flex-direction:column;justify-content:space-between;">
@@ -279,7 +310,7 @@ def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = Non
           <div style="position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding-bottom:22px;border-bottom:1.5px solid #131416;">
             <div style="display:flex;align-items:center;gap:14px;">
               <span style="width:9px;height:9px;background:#1C6B54;display:inline-block;"></span>
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;letter-spacing:0.12em;">FIELD EVIDENCE // REAL CASE</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;letter-spacing:0.12em;">{folio_label}</span>
             </div>
             <span class="tab" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:0.06em;">02 / 06</span>
           </div>
@@ -287,7 +318,7 @@ def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = Non
           <div style="position:relative;z-index:10;flex:1;display:flex;flex-direction:column;justify-content:center;gap:38px;padding:12px 0;">
             <div>
               <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:34px;color:#1C6B54;margin-bottom:10px;">{eyebrow}</div>
-              <h2 style="font-family:'Paperlogy',sans-serif;font-weight:700;font-size:56px;line-height:1.24;letter-spacing:-0.03em;color:#131416;">
+              <h2 style="font-family:'Paperlogy',sans-serif;font-weight:700;font-size:{h2_size}px;line-height:1.24;letter-spacing:-0.03em;color:#131416;">
                 {h2_l1}<br/><span style="color:#1C6B54;">{h2_l2}</span>
               </h2>
             </div>
@@ -298,15 +329,14 @@ def render_slide2_html(data: Dict[str, Any], photo_data_uri: Optional[str] = Non
                 <span class="tab" style="color:#1C6B54;font-weight:600;">{fig_meta}</span>
               </div>
               <div style="width:100%;height:420px;overflow:hidden;background:#0C0D0E;position:relative;">
-                <img src="{photo_data_uri}" style="width:100%;height:100%;object-fit:cover;object-position:center;filter:contrast(1.06);display:block;" />
+                <img src="{photo_data_uri}" style="width:100%;height:100%;object-fit:cover;object-position:{obj_pos};filter:contrast({img_contrast});display:block;" />
                 {left_badge_html}
                 {right_badge_html}
               </div>
             </div>
 
             <p style="font-family:'Pretendard',sans-serif;font-weight:500;font-size:28px;line-height:1.62;letter-spacing:-0.015em;color:#2E3033;">
-              {body1}<br/>
-              <span style="color:#5A5955;font-weight:400;">{body2}</span>
+              {body1}{body2_html}
             </p>
 
             <div style="background:#111214;color:#F4F2EC;padding:24px 30px;display:flex;align-items:center;gap:16px;">
