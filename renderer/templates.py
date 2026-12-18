@@ -67,8 +67,8 @@ def fit_headline_size(line1: str, line2: str, base: int = 90) -> int:
 
 
 def total_slides_label(data: Dict[str, Any]) -> str:
-    raw = data.get("include_back_cover", False)
-    inc = raw if isinstance(raw, bool) else str(raw).strip().lower() in ("true", "1", "yes", "on")
+    raw = data.get("include_back_cover", True)
+    inc = raw if isinstance(raw, bool) else str(raw).strip().lower() not in ("false", "0", "no", "off")
     return "07" if inc else "06"
 
 
@@ -960,7 +960,7 @@ def render_slide7_back_cover_html(data: Dict[str, Any]) -> str:
     slogan_l2 = esc(bc.get("slogan_line2"), "몸이 오래 버티는 기준.")
     handle = esc(bc.get("handle"), "@120to78_fit")
     subtitle = esc(bc.get("subtitle"), "9년 차 물리치료사 · 트레이너가 기록하는 관절·운동·식단 기준")
-    follow_sub = esc(bc.get("follow_sub"), "매주 수·토 새 리포트 받기")
+    follow_sub = esc(bc.get("follow_sub"), "월~토 새 리포트 받기")
     save_sub = esc(bc.get("save_sub"), "운동 전 꺼내 보려면 저장")
 
     return wrap_doc(f"""

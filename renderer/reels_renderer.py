@@ -984,7 +984,7 @@ def build_reel_html(
         <div style="border-top:1px solid rgba(244,242,236,0.14);padding-top:24px;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;">
           <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
             <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;letter-spacing:0.16em;color:#53B896;">+ FOLLOW</span>
-            <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#E6E4DE;">매주 수·토 새 리포트 받기</span>
+            <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#E6E4DE;">월~토 새 리포트 받기</span>
           </div>
           <div style="height:42px;background:rgba(244,242,236,0.14);"></div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">

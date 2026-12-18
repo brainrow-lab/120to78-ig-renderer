@@ -161,8 +161,8 @@ async def run_render(payload: dict, out_dir: Path, base_url: str, fps: int = 30)
     raw_s1m = payload.get("slide1_motion", True)
     slide1_motion = raw_s1m if isinstance(raw_s1m, bool) else str(raw_s1m).strip().lower() not in ("false", "0", "no", "off")
 
-    raw_bc = payload.get("include_back_cover", False)
-    include_back_cover = raw_bc if isinstance(raw_bc, bool) else str(raw_bc).strip().lower() in ("true", "1", "yes", "on")
+    raw_bc = payload.get("include_back_cover", True)
+    include_back_cover = raw_bc if isinstance(raw_bc, bool) else str(raw_bc).strip().lower() not in ("false", "0", "no", "off")
 
     photo_uri, photo_meta = resolve_photo_and_meta(str(payload.get("evidence_photo_url") or ""))
     slide2_mode = "photo" if photo_uri else "metric"
