@@ -951,7 +951,7 @@ def build_reel_html(
         <div id="b5_dm" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding-bottom:26px;border-bottom:1px solid rgba(244,242,236,0.12);">
           <div style="display:inline-flex;align-items:center;gap:10px;">
             <span style="width:8px;height:8px;background:#D9432B;display:inline-block;"></span>
-            <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;letter-spacing:0.18em;color:#53B896;">SEND TO A FRIEND · DM 공유</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;letter-spacing:0.18em;color:#53B896;">SHARE THIS NOTE · 공유하기</span>
             <span style="width:8px;height:8px;background:#53B896;display:inline-block;"></span>
           </div>
           <div style="font-family:'Paperlogy',sans-serif;font-weight:600;font-size:29px;color:#F4F2EC;">{dm_cta}</div>
