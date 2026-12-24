@@ -60,6 +60,7 @@ npm test
 - 카드: `python3 renderer/render_carousel.py … --fps 30`
 - 릴스: `python3 renderer/reels_renderer.py … --fps 30`
 - 설치 줄: `pip install playwright==1.49.1 pillow && playwright install chromium`
+- 예전 틀은 본인 감량 이야기(`my_weight`)를 모른다. 막대가 없는 글이라 엉뚱한 기본 문구가 들어가니, 되돌린 동안에는 그런 글을 다시 그리지 않는다
 
 ## 그림과 글꼴의 출처
 - `plate-back.jpg`, `plate-front.jpg`, `plate-cage.jpg`, `plate-side.jpg`: 1824년 뼈 판화(John Barclay 지음, Edward Mitchell 새김). 위키미디어 공용, 저작권 끝남
