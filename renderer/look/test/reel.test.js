@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict'), C = require('../tokens.js');
-const { NECK, DIET, post } = require('./post.js'), { card } = require('../card.js'), { reel, reelManifest } = require('../reel.js');
+const { NECK, DIET, STORY, post } = require('./post.js'), { card } = require('../card.js'), { reel, reelManifest } = require('../reel.js');
 const more = { render_mode: 'reel', dm_share_cta: '목 뻐근한 동료에게 보내주세요', reel_b3_punch: '등이 굳으면 목이 대신 움직여요.', slide2: { key_point: '원인은 굳은 등에 있어요.' }, slide4: { row_core: { right_sub: '가슴을 열며 등을 풀어요' } } };
 const N = post(NECK, more), D = post(DIET, more), SCALE = 'https://brainrow-lab.github.io/120to78-ig-renderer/assets/real_scale_120to78.jpg';
 const page = (html, n) => html.split('<section id="p' + n + '"')[1].split('</section>')[0], text = (h) => h.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '').replace(/<br>/g, ' ').replace(/<[^>]+>/g, ' ');
@@ -22,7 +22,7 @@ test('글 속의 꺾쇠가 화면 코드를 깨지 않는다', () => assert.ok(r
 
 test('색은 색 목록에 있는 것만, 그림과 글꼴은 저장소 안의 파일만 쓴다', () => {
   const ok = new Set(Object.values(C).map((x) => x.toUpperCase()).concat('#000', '#FFF', '#000000', '#FFFFFF'));
-  for (const d of [N, D, post(D, { evidence_photo_url: SCALE })]) { const h = reel(d).html.replace(/<script[\s\S]*?<\/script>/g, ''); for (const c of h.match(/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)) assert.ok(ok.has(c.slice(0, 7).toUpperCase()), c); assert.deepEqual((h.match(/https?:\/\/[^\s"')]+/g) || []).filter((u) => !/www\.w3\.org/.test(u)), []); }
+  for (const d of [N, D, STORY, post(D, { evidence_photo_url: SCALE })]) { const h = reel(d).html.replace(/<script[\s\S]*?<\/script>/g, ''); for (const c of h.match(/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)) assert.ok(ok.has(c.slice(0, 7).toUpperCase()), c); assert.deepEqual((h.match(/https?:\/\/[^\s"')]+/g) || []).filter((u) => !/www\.w3\.org/.test(u)), []); }
 });
 
 test('체중계 사진 표지에는 120에서 78로 가는 선을 긋고, 다른 사진 표지에는 긋지 않는다', () => {

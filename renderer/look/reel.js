@@ -1,10 +1,10 @@
 // 릴스(1080×1920, 18초). 카드와 같은 그림·글꼴·색을 쓴다. 글은 인스타 단추에 가리지 않는 자리(가로 64~934, 세로 268~1484)에만 둔다
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, glow, photo, link, trace, lines, down, graph } = require('./card.js');
+const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, glow, photo, link, trace, lines, down, graph } = require('./card.js'), story = require('./weight.js');
 const SEC = 18, FPS = 30, W = 1080, H = 1920;
 
 function reel(d) {
-  const [s1, s2, s3, s4] = [1, 2, 3, 4].map((i) => d['slide' + i] || {}), { zone, cause, photos } = pick(d), Z = SCENE[zone], R = Z && Z.reel, row = (k) => s4[k] || {};
+  const [s1, s2, s3, s4] = [1, 2, 3, 4].map((i) => d['slide' + i] || {}), own = story.isStory(d), { zone, cause, photos } = own ? { zone: 'photo', cause: false, photos: story.PHOTOS } : pick(d), Z = SCENE[zone], R = Z && Z.reel, row = (k) => s4[k] || {};
   const lit = (o) => ({ ...o, tint: (o.tint || []).filter(([c]) => cause || c !== 'cause') }), marks = !Z && photoOf(photos.cover).marks;
 
   // 1 훅: 0.72초까지 멈춘 완성 그림. 표지 사진으로도 쓴다
@@ -28,13 +28,13 @@ function reel(d) {
 <div class="txt switch" data-box="670" style="top:610px;width:${w4}px;right:auto;transform-origin:0 0"><span class="old" data-fit="${w4 - 12},38" style="font-size:52px">${esc(row('row_stop').left_title)}<i></i><i></i></span><p class="new serif" data-lines="${Z ? 3 : 2},60">${esc(row('row_core').right_title)}</p><p class="sub" data-lines="2,38">${esc(row('row_core').right_sub)}</p><p class="goal serif" data-lines="2,48">${esc(row('row_goal').right_title)}</p></div>
 ${T(s4.stop_rule) ? `<div class="txt stop" style="bottom:446px"><p data-lines="2,36">${esc(s4.stop_rule)}</p></div>` : ''}`;
 
-  // 5 보내기: 아픈 곳에서 나온 선이 종이비행기로 이어진다
-  const sy = Z && plate('cage', { ...lit(Z.say), ...R.say }), a = Z ? sy.at(...R.from) : [-30, 760], b = [852, Z ? 850 : 640], fly = Z ? `M${a} C${a[0] + 40} ${a[1] + 210} ${b[0] - 330} ${b[1] + 150} ${b}` : `M${a} C240 930 560 900 ${b}`;
+  // 5 보내기: 아픈 곳에서 나온 선이 종이비행기로 이어진다. 감량 이야기에서는 지금 몸무게를 먼저 말하고, 선은 그대로 지킨다는 뜻으로 곧게 간다
+  const sy = Z && plate('cage', { ...lit(Z.say), ...R.say }), a = Z ? sy.at(...R.from) : [-30, 760], b = [852, Z ? 850 : 640], goal = own ? T(row('row_goal').right_title) : '', send = esc(d.dm_share_cta) || '필요한 사람에게 보내주세요', fly = own ? `M${a[0]},${b[1]}H${b[0]}` : Z ? `M${a} C${a[0] + 40} ${a[1] + 210} ${b[0] - 330} ${b[1] + 150} ${b}` : `M${a} C240 930 560 900 ${b}`;
   const p5 = `${Z ? `<div class="cam" style="transform-origin:${R.say.to[0]}px ${R.say.to[1]}px">${glow(R.say.to[0], R.say.to[1] + 60, 760, 760)}${sy.html}</div>` : photo(photos.end, { h: 1160, box: 1120, dim: -.06, sat: .45, veil: down(46, 97, '44') })}
 <svg class="mark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="case" pathLength="100" stroke-dasharray="100 120" d="${fly}" fill="none" stroke="${C.ground}" stroke-width="17" stroke-linecap="round" opacity=".6"/><path class="fly" pathLength="100" stroke-dasharray="100 100" d="${fly}" fill="none" stroke="${C.accent}" stroke-width="5" stroke-linecap="round"/><g class="plane" transform="translate(${b[0]} ${b[1]})"><circle class="wave" r="62" fill="none" stroke="${C.accent}" stroke-width="3" opacity="0"/><circle r="62" fill="${C.ground}" stroke="${C.accent}" stroke-width="3.5"/><path d="M-27 -3L29 -26L9 29L-3 7Z" fill="${C.accent}"/><path d="M-3 7L29 -26" stroke="${C.ground}" stroke-width="4" stroke-linecap="round"/></g></svg>
-<div class="txt" data-box="500" style="top:968px;transform-origin:0 0"><p class="cta serif" data-lines="2,82,3">${esc(d.dm_share_cta) || '필요한 사람에게 보내주세요'}</p><p class="end" style="margin-top:36px">살만 빼는 운동 말고, 몸이 오래 버티는 기준.</p><div class="me">@120to78_fit</div></div>`;
+<div class="txt" data-box="500" style="top:968px;transform-origin:0 0"><p class="cta serif" data-lines="2,82,3">${esc(goal) || send}</p><p class="end${goal ? ' point' : ''}" data-lines="2,38" style="margin-top:36px">${goal ? send : '살만 빼는 운동 말고, 몸이 오래 버티는 기준.'}</p><div class="me">@120to78_fit</div></div>`;
 
-  const own = `#root{width:${W}px;height:${H}px}h1{line-height:1.25}h2{line-height:1.3}p{font-size:46px;line-height:1.5}
+  const css2 = `#root{width:${W}px;height:${H}px}h1{line-height:1.25}h2{line-height:1.3}p{font-size:46px;line-height:1.5}
 .txt{position:absolute;left:64px;right:146px;z-index:1}#p1 .shade::before,#p2 .shade::before{content:"";position:absolute;z-index:-1;inset:-170px -146px -900px -64px;background:linear-gradient(${C.ground}00,${C.ground}E6 230px)}.who{position:absolute;z-index:2;left:64px;top:1428px;font-size:36px;line-height:1.4}.dark .who{color:${C.faint}}
 .row{position:absolute}.lab{position:absolute;left:0;bottom:48px;line-height:1.16;color:${C.label}}.word{position:absolute;right:0;bottom:43px;line-height:1.1;font-weight:700}.rail{position:absolute;left:0;right:0;bottom:17px;height:2px;background:${C.ivory}30}.bar{position:absolute;left:0;bottom:8px;border-radius:12px}
 .dark p.point{color:${C.ivory}}.dark p.punch{color:${C.ivory};font-size:72px;line-height:1.34;font-weight:600;text-wrap:balance}
@@ -42,11 +42,11 @@ ${T(s4.stop_rule) ? `<div class="txt stop" style="bottom:446px"><p data-lines="2
 .paper p.new{margin-top:14px;font-size:92px;line-height:1.28;font-weight:700;color:${C.ink};text-wrap:balance}p.sub{margin-top:20px}.paper p.goal{margin-top:40px;font-size:62px;line-height:1.35;font-weight:700;color:${C.paperAccent};text-wrap:balance}
 .stop{border-top:2px solid ${C.ink}2e;padding-top:26px}.paper .stop p{font-size:44px;color:${C.paperPainText}}
 .dark p.cta{font-size:104px;line-height:1.28;font-weight:600;color:${C.ivory};text-wrap:balance}.me{margin-top:14px;font-weight:700;font-size:54px;letter-spacing:-.02em}
-#scan{position:absolute;left:0;right:0;top:0;height:10px;opacity:0;background:${C.accent};box-shadow:0 0 26px 8px ${C.lit},0 0 130px 46px ${C.lit}66}`;
-  const setup = JSON.stringify({ kind: 'reel', zone, cause, trace: Boolean(Z ? cause : marks), sec: SEC });
-  const html = `<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=${W}, height=${H}"><style>${css}${own}</style></head><body>
+#scan{position:absolute;left:0;right:0;top:0;height:10px;opacity:0;background:${C.accent};box-shadow:0 0 26px 8px ${C.lit},0 0 130px 46px ${C.lit}66}${own ? story.style : ''}`;
+  const setup = JSON.stringify({ kind: 'reel', zone, cause, trace: Boolean(Z ? cause : marks), story: own, sec: SEC }), [m2, m3, m4] = own ? story.scenes(d) : [p2, p3, p4];
+  const html = `<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=${W}, height=${H}"><style>${css}${css2}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${SEC}" data-fps="${FPS}" data-width="${W}" data-height="${H}">
-${[p1, p2, p3, p4, p5].map((h, i) => `<section id="p${i + 1}" class="page ${i === 3 ? 'paper' : 'dark'}">${h}</section>`).join('\n')}
+${[p1, m2, m3, m4, p5].map((h, i) => `<section id="p${i + 1}" class="page ${i === 3 ? 'paper' : 'dark'}">${h}</section>`).join('\n')}
 <div id="scan"></div></div>
 <script src="${file('assets', 'gsap.min.js')}"></script><script>${fs.readFileSync(path.join(__dirname, 'page.js'), 'utf8')}
 start(${setup});</script></body></html>`;

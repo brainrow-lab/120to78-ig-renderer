@@ -78,6 +78,23 @@ function motion(o) {
   return main;
 }
 
+// 본인 감량 이야기의 2~4장면. 두 달에 내려간 선이 핑(4.00)에 바닥을 치고 북(4.80)에 더 높이 올라간다. 여섯 달 선은 쿵(7.72)에, 나머지 선은 딸깍(12.22)에 닿는다
+function storyMotion(main, { to, from, set, wave, wipe }, [b2, b3, b4]) {
+  const grow = (q, t, d) => from(q + ' .draw', { strokeDashoffset: 100, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, duration: d, ease: 'power1.in' }, t);
+  // 선 끝이 앞 점을 떠나 새 점으로 가는 동안 숫자도 옮겨 가며 줄어든다. 앞 숫자는 비켜난 다음(back)에 다시 나타난다. 되감아도 같은 그림이 나오게 숫자까지 시간표에 넣는다
+  const walk = (p, t, d, back) => {
+    const g = document.querySelector(p + ' .run'), n = document.querySelector(p + ' .count'), [x, y] = g.dataset.from.split(',').map(Number), [nx, ny, k] = n.dataset.go.split(',').map(Number), svgOrigin = n.getAttribute('x') + ' ' + n.getAttribute('y'), now = { v: Number(n.dataset.to), get kg() { return this.v; }, set kg(v) { this.v = v; n.textContent = Math.round(v) + 'kg'; } };
+    grow(p + ' .leg', t, d); grow(p + ' .span', t, d); from(g, { x, y }, { x: 0, y: 0, duration: d, ease: 'power1.in' }, t); from(now, { kg: Number(n.dataset.from) }, { kg: Number(n.dataset.to), duration: d, ease: 'power1.in' }, t); to(g, { opacity: 1, duration: .25 }, t + .12);
+    set(p + ' .stay', { opacity: 0 }, t); set(n, { opacity: 1 }, t); from(n, { x: nx, y: ny, scale: k, svgOrigin }, { x: 0, y: 0, scale: 1, svgOrigin, duration: d, ease: 'power1.in' }, t); to(p + ' .stay', { opacity: 1, duration: .2 }, back);
+    from(n, { scale: 1.26, svgOrigin }, { scale: 1, svgOrigin, duration: .4, ease: 'power3.out' }, t + d); wave(p + ' .run .wave', 2.4, t + d); wave(p + ' .run .wave', 2.4, t + d + 1.15);
+  };
+  set('#p2 .draw,#p2 .dip,#p2 .peak', { opacity: 0 }, b2); from('#p2 .shot', { scale: 1.1 }, { scale: 1, duration: 3.9, ease: 'sine.out' }, b2); wipe('#p2 .l1', b2, 3.1, .35); wipe('#p2 .l2', b2, 4.05, .4); wipe('#p2 .point', b2, 4.55, .5);
+  grow('#p2 .fall', 3.25, .75); to('#p2 .dip', { opacity: 1, duration: .12 }, 3.96); grow('#p2 .rise', 4.15, .65); to('#p2 .peak', { opacity: 1, duration: .1 }, 4.76);
+  from('#p2 .pop', { scale: 1.3, transformOrigin: '100% 100%' }, { scale: 1, duration: .4, ease: 'power3.out' }, 4.8); from('#p2 .shot', { x: 0 }, { x: 9, duration: .05, repeat: 5, yoyo: true, ease: 'none' }, 4.8); wave('#p2 .peak .wave', 2.2, 4.8);
+  set('#p3 .draw,#p3 .run,#p3 .count,#p3 .next', { opacity: 0 }, b3); set('#p3 .glow', { opacity: .45 }, b3); walk('#p3', 6.8, .92, 7.36); to('#p3 .glow', { opacity: 1, duration: .5 }, 7.7); wipe('#p3 .do', b3, 7.95, .6); to('#p3 .next', { opacity: 1, duration: .5 }, 8.3);
+  set('#p4 .draw,#p4 .run,#p4 .count,#p4 .do', { opacity: 0 }, b4); walk('#p4', 11.42, .8, 12); to('#p4 .do', { opacity: 1, duration: .3 }, 11.5);
+}
+
 // 릴스 18초. 소리(sound.py)의 박자에 맞춘다: 핑 1.88·4.00, 쿵 7.72, 딸깍 12.22, 마무리 화음 15.62, 화면이 바뀌는 바람 소리 2.96·6.38·10.98·14.38
 function reelMotion(main, o) {
   const to = (q, v, t) => main.to(q, v, t), from = (q, x, v, t) => main.fromTo(q, x, { immediateRender: false, ...v }, t), set = (q, v, t) => main.set(q, v, t), wave = (q, k, t) => ripple(from, q, k, t);
@@ -95,6 +112,7 @@ function reelMotion(main, o) {
     to('#p1 .to', { opacity: 1, duration: .12 }, 1.82); to('#p1 .tint.cause', { opacity: .95, duration: .5, ease: 'power2.out' }, 1.88);
   }
   wave('#p1 .to .wave', o.zone === 'photo' ? 1.7 : 3.2, 1.88); from('#p1 .l2', { filter: 'brightness(1)' }, { filter: 'brightness(1.5)', duration: .16, yoyo: true, repeat: 1, ease: 'sine.out' }, 1.88);
+  if (o.story) storyMotion(main, { to, from, set, wave, wipe }, cuts); else {
   // 2 현장: 한 줄씩 드러난다
   from('#p2 .shot', { scale: 1.1 }, { scale: 1, duration: 3.9, ease: 'sine.out' }, b2); wipe('#p2 .l1', b2, 3.2, .45); wipe('#p2 .l2', b2, 3.86, .5); wipe('#p2 .point', b2, 4.6, .6);
   // 3 그래프: 셋째 막대가 끝에 닿는 순간 쿵, 아픈 곳이 붉어진다
@@ -105,10 +123,11 @@ function reelMotion(main, o) {
   // 4 바꾸기: 딸깍, 옛 습관에 줄이 그어지고 새 습관이 또렷해진다. 멈춤 문장은 처음부터 보인다
   set('#p4 .old i', { scaleX: 0 }, b4); set('#p4 .new,#p4 .sub,#p4 .goal', { opacity: .1 }, b4); set('#p4 .tint.cause', { opacity: 0 }, b4);
   to('#p4 .old i', { scaleX: 1, duration: .2, ease: 'power2.in' }, 12.06); to('#p4 .new', { opacity: 1, duration: .3 }, 12.22); to('#p4 .tint.cause', { opacity: 1, duration: 1, ease: 'power2.out' }, 12.22); to('#p4 .sub', { opacity: 1, duration: .3 }, 12.5); to('#p4 .goal', { opacity: 1, duration: .35 }, 12.95);
+  }
   // 5 보내기: 선이 날아가 종이비행기에 닿는다
   from('#p5 .cam,#p5 .shot', { scale: 1.06 }, { scale: 1, duration: 3.6, ease: 'sine.out' }, b5); set('#p5 .fly,#p5 .case', { strokeDashoffset: 100, opacity: 0 }, b5); set('#p5 .plane,#p5 .end,#p5 .me', { opacity: 0 }, b5); wipe('#p5 .cta', b5, 14.62, .7);
   from('#p5 .fly', { strokeDashoffset: 100, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, duration: .62, ease: 'power2.in' }, 15); from('#p5 .case', { strokeDashoffset: 100, opacity: .6 }, { strokeDashoffset: 0, opacity: .6, duration: .62, ease: 'power2.in' }, 15);
-  from('#p5 .plane', { opacity: 1, scale: .5, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, 15.56); wave('#p5 .plane .wave', 2.4, 15.62); wave('#p5 .plane .wave', 2.4, 16.7); to('#p5 .end,#p5 .me', { opacity: 1, duration: .4 }, 16);
+  from('#p5 .plane', { opacity: 1, scale: .5, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, 15.56); wave('#p5 .plane .wave', 2.4, 15.62); wave('#p5 .plane .wave', 2.4, 16.7); to('#p5 .end', { opacity: 1, duration: .4 }, o.story ? 15.62 : 16); to('#p5 .me', { opacity: 1, duration: .4 }, 16);
   // 끝: 같은 빛 한 줄이 지나가며 첫 장면이 다시 드러난다. 되풀이해도 튀지 않는다
   set('#p2,#p3,#p4', { visibility: 'hidden' }, 15); from('#p5', { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(100% 0% 0% 0%)', duration: .34, ease: 'power2.inOut' }, 17.6); from('#scan', { y: -60, opacity: 1 }, { y: 1980, opacity: 1, duration: .34, ease: 'power2.inOut' }, 17.6); set('#scan', { opacity: 0 }, 17.95);
   main.set({}, {}, o.sec); return main;
