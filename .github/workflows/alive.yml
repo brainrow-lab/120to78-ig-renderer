@@ -1,0 +1,33 @@
+# 글을 올리는 PC가 통째로 멈췄는지 한 시간마다 밖에서 본다(watch/alive.js). 실패하면 깃허브가 아래 이름으로 메일을 보낸다
+name: 자동화가 멈췄어요 (PC에 들어가 로그인해 주세요)
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      trial:
+        description: "메일이 오는지 시험하기(일부러 실패해요)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alive-watch
+
+jobs:
+  alive:
+    name: 글 올리는 PC가 살아 있는지 보기
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: watch
+      - name: 마지막 표시가 두 시간 안인지 보기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIAL: ${{ inputs.trial }}
+        run: node watch/alive.js
