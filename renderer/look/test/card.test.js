@@ -1,0 +1,69 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+const { NECK, BACK, DIET, post } = require('./post.js'), { card } = require('../card.js');
+const page = (d, n) => card(d).html.split(`<section id="p${n}"`)[1].split('</section>')[0];
+const width = (h) => [...h.matchAll(/class="bar"[^>]*width:(\d+)px/g)].map((m) => +m[1]);
+
+test('일곱 장이고, 다섯 장이 움직인다', () => {
+  for (const d of [NECK, BACK]) assert.deepEqual(card(d).pages.map((p) => p.moves), [true, false, true, true, true, true, false]);
+});
+
+test('사진 글의 물음 쪽은 움직일 그림이 없어 사진 한 장으로 둔다', () => {
+  assert.deepEqual(card(DIET).pages.map((p) => p.moves), [true, false, true, true, true, false, false]);
+});
+
+test('표지 움직임을 끄거나 마지막 장을 빼면 그대로 따른다', () => {
+  assert.equal(card(post(NECK, { slide1_motion: false })).pages[0].moves, false);
+  assert.equal(card(post(NECK, { slide1_motion: 'FALSE' })).pages[0].moves, false);
+  assert.equal(card(post(NECK, { include_back_cover: false })).pages.length, 6);
+});
+
+test('막대 길이는 글에 적힌 값을 따른다', () => {
+  assert.deepEqual(width(page(NECK, 3)), [140, 280, 560]);
+  const bars = NECK.slide3.bars.map((b, i) => ({ ...b, value: i + 1 }));
+  assert.deepEqual(width(page(post(NECK, { slide3: { max_value: 3, bars } }), 3)), [187, 373, 560]);
+  assert.deepEqual(width(page(post(NECK, { slide3: { max_value: 1 } }), 3)), [140, 280, 560]);
+});
+
+test('낱말이 있으면 낱말만, 없으면 글에 적힌 숫자와 단위를 적는다', () => {
+  assert.match(page(NECK, 3), />편해요</); assert.doesNotMatch(page(NECK, 3), />4</);
+  const bars = [['평지 걷기', 1.5], ['경사 걷기', 2.2], ['달리기', 4.5]].map(([label, value]) => ({ label, value }));
+  const h = page(post(NECK, { slide3: { bars, max_value: 4.5, unit: '×', decimals: 1 } }), 3);
+  assert.match(h, />1\.5×</); assert.match(h, />4\.5×</);
+});
+
+test('글이 빠짐없이 들어간다', () => {
+  for (const d of [NECK, BACK, DIET]) {
+    const h = card(d).html, t = h.replace(/<br>/g, ' ');
+    for (const s of [d.slide1.headline_line1, d.slide1.headline_line2, d.slide1.subcopy_line1, d.slide2.headline_line2, d.slide2.body_line1, d.slide3.headline_line1, d.slide4.row_core.left_title, d.slide4.row_goal.right_title, d.slide4.stop_rule, d.slide5.principle_line2, d.slide5.footer_note, d.slide6.question_line1, d.slide6.opt1_title, d.slide6.opt2_title, '댓글에 1 또는 2만 남겨주세요.', '@120to78_fit']) assert.ok(t.includes(s), `${d.body_part}: ${s}`);
+  }
+});
+
+test('빈 칸이 있어도 undefined 같은 말이 새지 않는다', () => {
+  const thin = { job_id: 'x', body_part: '목·어깨', slide1: { headline_line1: '목이 뻐근할 때,', headline_line2: '등부터' }, slide2: {}, slide3: { bars: [] }, slide4: {}, slide5: {}, slide6: {} };
+  for (const d of [thin, { ...thin, body_part: '전신·대사' }]) assert.doesNotMatch(card(d).html.replace(/<script>[\s\S]*?<\/script>/g, ''), /undefined|NaN|\[object|null/);
+});
+
+test('글 속의 꺾쇠나 따옴표가 화면 코드를 깨지 않는다', () => {
+  const h = card(post(NECK, { slide1: { headline_line1: '<b>목</b> & "등"' } })).html;
+  assert.ok(h.includes('&lt;b&gt;목&lt;/b&gt; &amp; &quot;등&quot;')); assert.ok(!h.includes('<b>목</b>'));
+});
+
+test('그래프 설명은 앞 문장을 받는 말로 시작하지 않는 쪽을 쓴다', () => {
+  assert.match(page(NECK, 3), /둘째 설명이에요/);
+  assert.match(page(post(NECK, { slide3: { body_line2: '이걸 다른 말로 불러요.' } }), 3), /첫째 설명이에요/);
+});
+
+test('원인이 없는 글에는 선도 푸른 불도 없다', () => {
+  assert.match(page(NECK, 1), /class="line"/); assert.match(page(NECK, 1), /tint cause/);
+  const only = post(NECK, { slide1: { headline_line2: '베개부터 보세요.', subcopy_line1: '높은 베개는 목을 꺾어요.' }, slide3: { headline_line1: '베개가 높으면' }, slide5: { principle_line2: '쉬어야 해요.', footer_note: '낮은 베개가 편해요.' } });
+  assert.doesNotMatch(page(only, 1), /class="line"/); assert.doesNotMatch(page(only, 1), /tint cause/); assert.doesNotMatch(page(only, 5), /tint cause/);
+});
+
+test('그림과 글꼴은 저장소 안의 파일만 쓴다', () => {
+  for (const d of [NECK, BACK, DIET]) assert.doesNotMatch(card(d).html, /https?:\/\/(?!www\.w3\.org)/);
+});
+
+test('색은 색 목록에 있는 것만 쓴다', () => {
+  const ok = new Set([...Object.values(require('../tokens.js')), '#000', '#fff'].map((x) => x.toLowerCase()));
+  for (const d of [NECK, BACK, DIET]) for (const [c] of card(d).html.replace(/<script>[\s\S]*?<\/script>/g, '').matchAll(/#[0-9a-f]{3,8}\b/gi)) assert.ok(ok.has(c.toLowerCase()) || ok.has(c.slice(0, 7).toLowerCase()), c);
+});

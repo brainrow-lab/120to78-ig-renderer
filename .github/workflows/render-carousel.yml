@@ -108,7 +108,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-v1
+          key: playwright-${{ steps.prep.outputs.render_mode }}-${{ runner.os }}-${{ hashFiles('renderer/look/package-lock.json') }}
 
       - name: Install dependencies (Playwright + Pillow + FFmpeg)
         run: |
@@ -116,6 +116,11 @@ jobs:
             pip install --quiet pillow
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg >/dev/null
+          elif [ "${{ steps.prep.outputs.render_mode }}" = "carousel" ]; then
+            npm ci --prefix renderer/look --no-audit --no-fund
+            node renderer/look/node_modules/playwright-core/cli.js install chromium-headless-shell
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
           else
             pip install --quiet playwright==1.49.1 pillow
             if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
@@ -139,14 +144,23 @@ jobs:
               --base-url "${{ steps.prep.outputs.base_url }}" \
               --fps 30
           else
-            python3 renderer/render_carousel.py \
+            node renderer/look/render.js \
               --payload /tmp/payload.json \
               --out-dir /tmp/rendered_job \
               --base-url "${{ steps.prep.outputs.base_url }}" \
-              --fps 30
+              --jobs 3
           fi
 
+      - name: Keep the result of a test run (other branches never publish)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered_job
+          path: /tmp/rendered_job
+          retention-days: 3
+
       - name: Publish rendered media to gh-pages branch
+        if: github.ref == 'refs/heads/main'
         run: |
           git config --global user.name "120to78-bot"
           git config --global user.email "bot@120to78.local"

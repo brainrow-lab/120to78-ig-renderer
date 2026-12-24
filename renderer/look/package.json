@@ -1,0 +1,6 @@
+{
+  "name": "120to78-look",
+  "private": true,
+  "scripts": { "test": "node --test \"test/*.test.js\"" },
+  "dependencies": { "playwright-core": "1.61.1" }
+}
