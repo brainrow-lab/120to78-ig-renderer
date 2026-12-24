@@ -1,7 +1,13 @@
-# 글을 올리는 PC가 통째로 멈췄는지 한 시간마다 밖에서 본다(watch/alive.js). 실패하면 깃허브가 아래 이름으로 메일을 보낸다
-name: 자동화가 멈췄어요 (PC에 들어가 로그인해 주세요)
+# 글을 올리는 PC가 통째로 멈췄는지 밖에서 본다(watch/alive.js). 실패하면 깃허브가 아래 이름으로 메일을 보낸다
+# n8n(13 지킴이)이 한 시간마다 표시를 남기면서 이 작업을 부른다. 불린 작업은 1시간 40분을 기다렸다가 새 표시가 있는지 본다
+#   기다리는 시간은 alive-wait 환경의 대기 시간(100분)이다. 저장소 설정 > Environments에서 바꾼다. 기다리는 동안에는 서버를 쓰지 않는다
+#   PC가 멈추면 다음 부름이 없으니, 마지막에 불린 것이 표시가 끊긴 것을 보고 실패한다
+# 깃허브의 예약(schedule)은 2026-08-26부터 하루 한두 번만, 몇 시간씩 늦게 돈다(github.com/orgs/community/discussions/207346). 그래서 덤으로만 둔다
+name: 자동화가 멈췄어요 (PC가 켜져 있는지 봐 주세요)
 
 on:
+  repository_dispatch:
+    types: [alive]
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
@@ -14,19 +20,19 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: alive-watch
-
 jobs:
   alive:
     name: 글 올리는 PC가 살아 있는지 보기
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    environment:
+      name: ${{ github.event_name == 'repository_dispatch' && 'alive-wait' || 'alive-now' }}
+      deployment: false
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: watch
-      - name: 마지막 표시가 두 시간 안인지 보기
+      - name: 마지막 표시가 한 시간 반 안인지 보기
         env:
           GH_TOKEN: ${{ github.token }}
           TRIAL: ${{ inputs.trial }}
