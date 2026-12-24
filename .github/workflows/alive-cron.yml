@@ -1,0 +1,25 @@
+# alive.yml과 같은 것을 깃허브의 예약으로 한 번 더 본다. 덤이다: 제때 돌 것으로 믿지 않는다
+#   2026-08-26부터 깃허브의 예약은 하루 한두 번만, 몇 시간씩 늦게 돈다(github.com/orgs/community/discussions/207346)
+#   공개 저장소가 60일 동안 조용하면 깃허브가 예약이 든 작업을 꺼 버린다. 그때 alive.yml까지 같이 꺼지지 않게 파일을 나눴다
+name: 자동화가 멈췄어요 (PC가 켜져 있는지 봐 주세요)
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  alive:
+    name: 글 올리는 PC가 살아 있는지 보기
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: watch
+      - name: 마지막 표시가 한 시간 반 안인지 보기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node watch/alive.js

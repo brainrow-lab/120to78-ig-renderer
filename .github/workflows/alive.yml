@@ -2,14 +2,12 @@
 # n8n(13 지킴이)이 한 시간마다 표시를 남기면서 이 작업을 부른다. 불린 작업은 1시간 40분을 기다렸다가 새 표시가 있는지 본다
 #   기다리는 시간은 alive-wait 환경의 대기 시간(100분)이다. 저장소 설정 > Environments에서 바꾼다. 기다리는 동안에는 서버를 쓰지 않는다
 #   PC가 멈추면 다음 부름이 없으니, 마지막에 불린 것이 표시가 끊긴 것을 보고 실패한다
-# 깃허브의 예약(schedule)은 2026-08-26부터 하루 한두 번만, 몇 시간씩 늦게 돈다(github.com/orgs/community/discussions/207346). 그래서 덤으로만 둔다
+# 깃허브의 예약으로 보는 것은 덤이라 alive-cron.yml에 따로 둔다. 까닭은 그 파일에 있다
 name: 자동화가 멈췄어요 (PC가 켜져 있는지 봐 주세요)
 
 on:
   repository_dispatch:
     types: [alive]
-  schedule:
-    - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       trial:

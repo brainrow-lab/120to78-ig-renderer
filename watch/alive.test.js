@@ -31,8 +31,13 @@ test('표시가 끊기면 마지막에 불린 것 하나만 실패한다. 몇십
   assert.deepEqual(await run(['10:00', '11:00', '12:00', '13:00']), [true, true, true, false]);
   assert.deepEqual(await run(['10:00', '11:30', '12:30', '13:50']), [true, true, true, false]);
 });
+const yml = (name) => require('node:fs').readFileSync(__dirname + '/../.github/workflows/' + name, 'utf8').replace(/\r/g, '');
 test('깃허브의 예약에 기대지 않고, 불리면 기다렸다가 본다', () => {
-  const y = require('node:fs').readFileSync(__dirname + '/../.github/workflows/alive.yml', 'utf8').replace(/\r/g, '');
+  const y = yml('alive.yml');
   assert.match(y, /repository_dispatch:\n\s+types: \[alive\]/); assert.match(y, /name: \$\{\{ github\.event_name == 'repository_dispatch' && 'alive-wait' \|\| 'alive-now' \}\}\n\s+deployment: false/);
   assert.doesNotMatch(y, /^concurrency:/m); // 묶어 두면 앞의 것이 기다리는 동안 다음 것이 밀리거나 지워진다
+});
+test('깃허브가 60일 규칙으로 예약 작업을 꺼도 불러서 보는 쪽은 안 꺼지게, 예약은 다른 파일에 둔다', () => {
+  assert.doesNotMatch(yml('alive.yml'), /^\s+schedule:|cron:/m); const c = yml('alive-cron.yml'); assert.match(c, /^\s+schedule:\n\s+- cron: "23 \* \* \* \*"$/m);
+  assert.doesNotMatch(c, /repository_dispatch|environment:/); const last = (y) => y.trim().split('\n').pop().trim(), name = (y) => y.match(/^name: (.+)$/m)[1]; assert.equal(last(c), 'run: node watch/alive.js'); assert.equal(last(yml('alive.yml')), last(c)); assert.equal(name(c), name(yml('alive.yml')));
 });
