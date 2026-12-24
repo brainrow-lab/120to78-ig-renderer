@@ -24,4 +24,4 @@ h1,h2,.serif{font-family:"Noto Serif KR","Noto Serif CJK KR",serif;font-weight:6
 .old i+i{display:none}.old.wrap i{top:27%}.old.wrap i+i{display:block;top:77%}
 .dark .key{color:${C.accent}}.paper .key{color:${C.paperAccent}}
 p{text-wrap:pretty}.dark p{color:${C.soft}}.paper p{color:${C.paperSoft}}
-.photo{position:absolute;left:0;top:0;overflow:hidden}.photo img{position:absolute}.veil{position:absolute;inset:0}`;
+.photo{position:absolute;left:0;top:0}.photo img{position:absolute}.crop{position:absolute;inset:0 0 2px;overflow:hidden}.crop::after{content:"";position:absolute;inset:0;background:${C.glow}55}.veil{position:absolute;inset:0}`;

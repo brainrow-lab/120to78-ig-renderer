@@ -10,10 +10,11 @@ const foot = (a, b = '') => `<div class="foot"><span>${a}</span><span>${b}</span
 const lines = (tag, a, b, { px, min, max = 912, keep = false } = {}) => `<${tag} data-fit="${max},${min}" style="font-size:${px}px"><span class="l1">${esc(a)}</span><span class="${keep ? '' : 'key '}l2">${esc(b)}</span></${tag}>`;
 
 // 사진: 정해 둔 점을 가운데에 놓고 푸른 막을 씌운다. 위아래는 바탕색으로 잠긴다
+// 사진과 푸른빛(crop)은 바탕색 막(veil)보다 2px 먼저 끝낸다. 같은 줄에서 끝나면, 커졌다 작아지는 동안 끝이 막 밖으로 새서 제목 위에 옅은 선이 떨린다
 function place(x, h) { const p = photoOf(x), k = p.focus ? h / p.h : 0, left = p.focus ? Math.round(Math.min(0, Math.max(1080 - p.w * k, 540 - p.focus[0] * k))) : 0; return { p, left, at: ([a, b]) => [Math.round(left + a * k), Math.round(b * k)] }; }
 function photo(x, { h = 850, box = 800, top = -20, at = 0, dim = 0, sat = .6, veil }) {
   const { p, left } = place(x, h);
-  return `<div class="photo" style="top:${at}px;width:1080px;height:${box}px"><img class="shot" src="${p.src}" alt="" style="${p.focus ? `height:${h}px` : `width:1080px;height:${h}px;object-fit:cover`};left:${left}px;top:${top}px;filter:saturate(${sat}) brightness(${+(p.dim + dim).toFixed(2)}) contrast(1.12)"><div class="veil" style="background:${veil},linear-gradient(${C.glow}55,${C.glow}55)"></div></div>`;
+  return `<div class="photo" style="top:${at}px;width:1080px;height:${box}px"><div class="crop"><img class="shot" src="${p.src}" alt="" style="${p.focus ? `height:${h}px` : `width:1080px;height:${h}px;object-fit:cover`};left:${left}px;top:${top}px;filter:saturate(${sat}) brightness(${+(p.dim + dim).toFixed(2)}) contrast(1.12)"></div><div class="veil" style="background:${veil}"></div></div>`;
 }
 const down = (from, to, soft = '33') => `linear-gradient(${C.ground}${soft},${C.ground}00 30%,${C.ground}00 ${from}%,${C.ground} ${to}%)`;
 
