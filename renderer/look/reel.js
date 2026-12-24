@@ -1,6 +1,6 @@
 // 릴스(1080×1920, 18초). 카드와 같은 그림·글꼴·색을 쓴다. 글은 인스타 단추에 가리지 않는 자리(가로 64~934, 세로 268~1484)에만 둔다
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, glow, photo, link, trace, lines, down, graph } = require('./card.js'), story = require('./weight.js');
+const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, glow, photo, link, trace, lines, down, graph, left } = require('./card.js'), story = require('./weight.js');
 const SEC = 18, FPS = 30, W = 1080, H = 1920;
 
 function reel(d) {
@@ -55,7 +55,7 @@ start(${setup});</script></body></html>`;
 
 function reelManifest(d, base, { mb, notes, mood = '', lost = false }) {
   const b = base.replace(/\/+$/, '');
-  return { job_id: T(d.job_id), status: 'ok', mode: 'reel', template_version: 'xray_v1', scene: pick(d).zone, duration_sec: SEC, fps: FPS, slide2_mode: lost ? 'other_photo' : 'photo', bgm_mood: mood, video_url: `${b}/reel.mp4`, cover_url: `${b}/reel_cover.jpg`, media_urls: [`${b}/reel.mp4`], media_types: ['VIDEO'], file_size_mb: mb, notes, rendered_at: new Date().toISOString() };
+  return { job_id: T(d.job_id), status: 'ok', mode: 'reel', template_version: 'xray_v1', scene: pick(d).zone, duration_sec: SEC, fps: FPS, slide2_mode: lost ? 'other_photo' : 'photo', bgm_mood: mood, video_url: `${b}/reel.mp4`, cover_url: `${b}/reel_cover.jpg`, media_urls: [`${b}/reel.mp4`], media_types: ['VIDEO'], file_size_mb: mb, notes: [...(story.isStory(d) ? [] : left(d)), ...notes], rendered_at: new Date().toISOString() };
 }
 
 // 소리는 renderer/sound.py가 만든다(예전 릴스와 같은 음악과 효과음)

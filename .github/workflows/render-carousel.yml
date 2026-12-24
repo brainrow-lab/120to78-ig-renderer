@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   render-and-publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # latest는 어느 날 저절로 바뀌어서 글꼴이나 크롬 설치가 깨질 수 있다
     timeout-minutes: 12
     steps:
       - name: Checkout renderer source
@@ -155,7 +155,7 @@ jobs:
           WORK="/tmp/gh_pages_work"
           rm -rf "$WORK"
           if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
-            git clone --depth 1 --branch gh-pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$WORK"
+            git clone --filter=blob:none --single-branch --branch gh-pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$WORK"
           else
             mkdir -p "$WORK"
             git -C "$WORK" init -b gh-pages
@@ -172,7 +172,7 @@ jobs:
           cp -r /tmp/rendered_job/* "$WORK/jobs/${{ steps.prep.outputs.job_id }}/"
 
           # Auto-prune jobs older than 60 days to keep gh-pages lean forever (assets/ is NEVER pruned)
-          find "$WORK/jobs" -mindepth 1 -maxdepth 1 -type d -mtime +60 -exec rm -rf {} + || true
+          node renderer/look/prune.js "$WORK" "${{ steps.prep.outputs.job_id }}" || true
 
           # Simple health index
           cat > "$WORK/index.html" <<'HTML'

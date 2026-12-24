@@ -1,7 +1,7 @@
 // 그리는 기계: node renderer/look/render.js --payload 글.json --out-dir 폴더 --base-url 주소 [--jobs 3] [--stills]
 // 카드(기본)와 릴스(render_mode: reel)를 그리고, n8n이 읽는 manifest.json을 남긴다. 글꼴이나 그림이 빠지면 깨진 카드를 내보내지 않고 멈춘다
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const { card, no } = require('./card.js'), { pick, PHOTOS, T } = require('./pick.js');
+const { card, left, no } = require('./card.js'), { pick, PHOTOS, T } = require('./pick.js');
 const FPS = 30, two = (n) => String(n).padStart(2, '0'), name = (p) => `${two(p.n)}.${p.moves ? 'mp4' : 'jpg'}`;
 
 // 저장소에 없는 사진 주소면 받아 온다. 그림이 아니면(로그인 화면 등) 쓰지 않는다
@@ -20,7 +20,7 @@ function manifest(d, pages, base, { kb, notes, lost = false }) {
   const b = base.replace(/\/+$/, ''), files = pages.map(name);
   return {
     job_id: T(d.job_id), status: 'ok', template_version: 'xray_v1', scene: pick(d).zone, slide1_motion: pages[0].moves, slide2_mode: lost ? 'other_photo' : 'photo', include_back_cover: !no(d.include_back_cover), slide_count: files.length,
-    media_urls: files.map((f) => `${b}/${f}`), media_types: pages.map((p) => (p.moves ? 'VIDEO' : 'IMAGE')), preview_thumbs: pages.map((p) => `${b}/${two(p.n)}${p.moves ? '_thumb' : ''}.jpg`), file_sizes_kb: kb, notes, rendered_at: new Date().toISOString(),
+    media_urls: files.map((f) => `${b}/${f}`), media_types: pages.map((p) => (p.moves ? 'VIDEO' : 'IMAGE')), preview_thumbs: pages.map((p) => `${b}/${two(p.n)}${p.moves ? '_thumb' : ''}.jpg`), file_sizes_kb: kb, notes: [...left(d), ...notes], rendered_at: new Date().toISOString(),
   };
 }
 

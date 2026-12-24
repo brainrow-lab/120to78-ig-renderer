@@ -36,7 +36,7 @@ function pick(d) {
   const take = (...from) => { const x = from.find((p) => p && !used.includes(p)); used.push(x); return x; };
   const first = take(mine, zone === 'neck' && 'scene_office_desk_posture', zone === 'back' && 'scene_evening_tea_table', ...list);
   const photos = zone === 'photo' ? { cover: first, scene: take(...list), say: take(...list) } : { scene: first };
-  photos.end = take('scene_barbell_rack', 'scene_kettlebell_floor');
+  photos.end = take('scene_barbell_rack', 'scene_kettlebell_floor', ...list);
   return { zone, ask, cause: zone !== 'photo' && CAUSE[zone].test(text + '\n' + say(d.slide5, 'principle_line1 principle_line2 footer_note')), photos };
 }
 module.exports = { pick, photoOf, file, T, PHOTOS };

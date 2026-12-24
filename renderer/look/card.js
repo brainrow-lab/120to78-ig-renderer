@@ -33,6 +33,9 @@ function graph(s, { w, x, y, step, lab, word, h }) {
   return list.map((b, i) => { const c = [C.accent, C.mid, C.pain][i]; return `<div class="row r${i}" style="left:${x}px;top:${y + i * step}px;width:${w}px;height:${lab + 66}px"><span class="lab" style="font-size:${lab}px">${esc(b.label)}</span><span class="word" style="font-size:${word}px;color:${c}">${esc(words ? b.word : val(b).toFixed(dec) + T(s.unit))}</span><i class="rail"></i><i class="bar" style="width:${Math.max(24, Math.round(w * val(b) / top))}px;height:${h}px;background:${c}"></i></div>`; }).join('');
 }
 
+// 그림에 다 못 담은 것. 결과 목록의 notes로 나가서 텔레그램에 '먼저 볼 곳'으로 적힌다
+const left = (d) => { const n = ((d.slide3 || {}).bars || []).length; return n > 3 ? [`3장: 막대가 ${n}개라 앞의 3개만 그렸어요`] : []; };
+
 function card(d) {
   const [s1, s2, s3, s4, s5, s6] = [1, 2, 3, 4, 5, 6].map((i) => d['slide' + i] || {}), { zone, cause, ask, photos } = pick(d), Z = SCENE[zone], pages = [], marks = !Z && photoOf(photos.cover).marks;
   const lit = (o) => ({ ...o, tint: (o.tint || []).filter(([c]) => cause || c !== 'cause') });
@@ -89,4 +92,4 @@ ${pages.map((p) => `<section id="p${p.n}" class="clip page ${p.tone}" data-start
 start(${setup});</script></body></html>`;
   return { html, sec: SEC, pages: pages.map(({ n, moves }) => ({ n, moves })) };
 }
-module.exports = { card, esc, no, glow, photo, link, trace, lines, down, graph };
+module.exports = { card, left, esc, no, glow, photo, link, trace, lines, down, graph };

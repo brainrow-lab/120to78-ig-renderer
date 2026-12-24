@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict'), http = require('http');
-const { NECK, DIET, post } = require('./post.js'), { card } = require('../card.js'), { manifest, readPhoto } = require('../render.js');
+const { NECK, DIET, STORY, post } = require('./post.js'), { card } = require('../card.js'), { manifest, readPhoto } = require('../render.js'), { reelManifest } = require('../reel.js');
 const BASE = 'https://x.test/jobs/T-1', of = (d, more = {}) => manifest(d, card(d).pages, BASE + '/', { kb: {}, notes: [], ...more });
 
 test('결과 목록은 n8n이 읽는 모양 그대로다', () => {
@@ -19,6 +19,14 @@ test('표지를 멈추고 마지막 장을 빼면 목록도 바뀐다', () => {
 test('적힌 사진을 못 받으면 목록에 표시하고, 살펴볼 것도 함께 적는다', () => {
   const m = of(post(DIET, { evidence_photo_url: 'https://x.test/a.jpg' }), { lost: true, notes: ['3장: 글자가 겹쳐요'] });
   assert.equal(m.slide2_mode, 'other_photo'); assert.deepEqual(m.notes, ['3장: 글자가 겹쳐요']);
+});
+
+test('막대가 셋을 넘으면 앞의 셋만 그렸다고 적는다. 막대를 안 쓰는 감량 이야기는 그냥 둔다', () => {
+  const four = { slide3: { bars: [...DIET.slide3.bars, { label: '넷째', value: 1 }] } }, NOTE = '3장: 막대가 4개라 앞의 3개만 그렸어요';
+  assert.equal(DIET.slide3.bars.length, 3); assert.deepEqual(of(DIET).notes, []);
+  assert.deepEqual(of(post(DIET, four), { notes: ['2장: 글자가 겹쳐요'] }).notes, [NOTE, '2장: 글자가 겹쳐요']);
+  assert.deepEqual(reelManifest(post(DIET, four), BASE, { mb: 1, notes: [] }).notes, [NOTE]);
+  assert.deepEqual(reelManifest(post(STORY, four), BASE, { mb: 1, notes: [] }).notes, []);
 });
 
 test('밖의 사진은 그림일 때만 받는다', async () => {

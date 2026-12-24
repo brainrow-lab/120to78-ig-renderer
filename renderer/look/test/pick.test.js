@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs');
-const { NECK, BACK, DIET, post } = require('./post.js'), { pick, photoOf } = require('../pick.js');
+const { NECK, BACK, DIET, post } = require('./post.js'), { pick, photoOf, PHOTOS } = require('../pick.js');
 
 test('목 글은 목 그림, 허리 글은 허리 그림, 나머지는 사진으로 그린다', () => {
   assert.equal(pick(NECK).zone, 'neck');
@@ -37,6 +37,15 @@ test('글에 적힌 사진을 쓰고, 한 편 안에서 같은 사진을 두 번
   assert.equal(new Set([p.cover, p.scene, p.say, p.end]).size, 4);
   assert.equal(pick(post(NECK, { evidence_photo_url: site + 'scene_office_desk_posture.jpg' })).photos.scene, 'scene_office_desk_posture');
   assert.equal(pick(post(NECK, { evidence_photo_url: site + 'scene_barbell_rack.jpg' })).photos.end, 'scene_kettlebell_floor');
+});
+
+// 2026-12-24: 운동 글이 바벨 사진을 고르면 마지막 장에 쓸 사진이 남지 않아 그리다가 멈췄다
+test('어떤 글이 어떤 사진을 골라도 자리마다 저마다 다른 사진이 있다', () => {
+  const site = 'https://brainrow-lab.github.io/120to78-ig-renderer/assets/';
+  for (const base of [NECK, BACK, DIET]) for (const pillar of ['관절·통증', '안전운동', '대사·식단', '소통']) for (const body_part of ['무릎·발목', '허리·골반', '골반·허리', '목·어깨', '전신·대사', '하체', '']) for (const id of [...Object.keys(PHOTOS), '']) {
+    const list = Object.values(pick(post(base, { pillar, body_part, evidence_photo_url: id && site + id + '.jpg' })).photos), name = [pillar, body_part, id].join(' | ');
+    assert.ok(list.every((x) => PHOTOS[x]), name + ' → ' + list); assert.equal(new Set(list).size, list.length, name + ' → ' + list);
+  }
 });
 
 test('본인 체중계 사진은 글이 골랐을 때만 쓴다', () => {
