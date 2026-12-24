@@ -9,7 +9,9 @@ const PHOTOS = {
   real_scale_120to78: [1152, 864, 576, 430, 1.2], scene_barbell_rack: [1344, 756, 765, 378, .72], scene_bench_postworkout: [1344, 756, 747, 378, .9], scene_evening_tea_table: [1344, 756, 560, 400, .8], scene_foamroller_mat: [1344, 756, 720, 390, .7], scene_kettlebell_floor: [1344, 756, 690, 380, .84],
   scene_morning_water_coffee: [1344, 756, 780, 390, .74], scene_office_desk_posture: [1344, 756, 713, 380, .8], scene_park_walking_path: [1344, 756, 680, 370, .72], scene_protein_plate: [1344, 756, 690, 370, .78], scene_treadmill_incline: [1344, 756, 614, 378, .82],
 };
-const photoOf = (x) => { if (x && typeof x === 'object') return { dim: .8, focus: null, ...x }; const [w, h, fx, fy, dim] = PHOTOS[x]; return { id: x, src: file('..', '..', 'assets', x + '.jpg'), w, h, focus: [fx, fy], dim }; };
+// 사진 속 두 숫자(120.0과 78.0) 자리. 표지에서 둘을 선으로 잇는다
+const MARKS = { real_scale_120to78: [[320, 361], [905, 354]] };
+const photoOf = (x) => { if (x && typeof x === 'object') return { dim: .8, focus: null, ...x }; const [w, h, fx, fy, dim] = PHOTOS[x]; return { id: x, src: file('..', '..', 'assets', x + '.jpg'), w, h, focus: [fx, fy], dim, marks: MARKS[x] }; };
 
 // 사진이 안 적힌 글에 쓸 순서. 체중계 사진(본인 기록)은 글이 직접 골랐을 때만 쓴다
 const S = (...n) => n.map((x) => 'scene_' + x);

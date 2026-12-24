@@ -6,7 +6,7 @@ module.exports = `@font-face{font-family:"Noto Serif KR";src:url("${file('assets
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:${C.ground}}
 #root{position:relative;overflow:hidden;font-family:"Wanted Sans","Noto Sans CJK KR",sans-serif;font-weight:500;letter-spacing:-.018em;word-break:keep-all;-webkit-font-smoothing:antialiased}
-.page{position:absolute;inset:0;overflow:hidden}.dark{background:${C.ground};color:${C.ivory}}.paper{background:${C.paper};color:${C.ink}}
+.page{position:absolute;inset:0;overflow:hidden;isolation:isolate}.dark{background:${C.ground};color:${C.ivory}}.paper{background:${C.paper};color:${C.ink}}
 .cam,.glow,.turn,.half,.dye{position:absolute;inset:0}
 .plate{position:absolute;inset:0;overflow:hidden}.dark .plate{mix-blend-mode:screen}.paper .plate,.half{mix-blend-mode:multiply}
 .sheet{position:absolute}.ink{position:absolute;inset:0}.ink img{display:block;width:100%;height:100%}
@@ -21,6 +21,7 @@ html,body{background:${C.ground}}
 svg.mark{position:absolute;left:0;top:0;overflow:visible}
 h1,h2,.serif{font-family:"Noto Serif KR","Noto Serif CJK KR",serif;font-weight:600;letter-spacing:-.05em}h1 span,h2 span{display:block;white-space:nowrap}
 .wrap,.wrap span{white-space:normal!important;text-wrap:balance}
+.old i+i{display:none}.old.wrap i{top:27%}.old.wrap i+i{display:block;top:77%}
 .dark .key{color:${C.accent}}.paper .key{color:${C.paperAccent}}
 p{text-wrap:pretty}.dark p{color:${C.soft}}.paper p{color:${C.paperSoft}}
 .photo{position:absolute;left:0;top:0;overflow:hidden}.photo img{position:absolute}.veil{position:absolute;inset:0}`;

@@ -10,44 +10,49 @@ const foot = (a, b = '') => `<div class="foot"><span>${a}</span><span>${b}</span
 const lines = (tag, a, b, { px, min, max = 912, keep = false } = {}) => `<${tag} data-fit="${max},${min}" style="font-size:${px}px"><span class="l1">${esc(a)}</span><span class="${keep ? '' : 'key '}l2">${esc(b)}</span></${tag}>`;
 
 // 사진: 정해 둔 점을 가운데에 놓고 푸른 막을 씌운다. 위아래는 바탕색으로 잠긴다
+function place(x, h) { const p = photoOf(x), k = p.focus ? h / p.h : 0, left = p.focus ? Math.round(Math.min(0, Math.max(1080 - p.w * k, 540 - p.focus[0] * k))) : 0; return { p, left, at: ([a, b]) => [Math.round(left + a * k), Math.round(b * k)] }; }
 function photo(x, { h = 850, box = 800, top = -20, at = 0, dim = 0, sat = .6, veil }) {
-  const p = photoOf(x), k = p.focus ? h / p.h : 0, left = p.focus ? Math.round(Math.min(0, Math.max(1080 - p.w * k, 540 - p.focus[0] * k))) : 0;
+  const { p, left } = place(x, h);
   return `<div class="photo" style="top:${at}px;width:1080px;height:${box}px"><img class="shot" src="${p.src}" alt="" style="${p.focus ? `height:${h}px` : `width:1080px;height:${h}px;object-fit:cover`};left:${left}px;top:${top}px;filter:saturate(${sat}) brightness(${+(p.dim + dim).toFixed(2)}) contrast(1.12)"><div class="veil" style="background:${veil},linear-gradient(${C.glow}55,${C.glow}55)"></div></div>`;
 }
 const down = (from, to, soft = '33') => `linear-gradient(${C.ground}${soft},${C.ground}00 30%,${C.ground}00 ${from}%,${C.ground} ${to}%)`;
 
+const ring = (cls, [x, y], r, c, o) => `<g class="${cls}"><circle class="wave" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3" opacity="0"/><circle cx="${x}" cy="${y}" r="${r}" fill="${C.ground}" fill-opacity="${o}" stroke="${c}" stroke-width="3.5"/>${o ? `<circle cx="${x}" cy="${y}" r="12" fill="${c}"/>` : ''}</g>`;
+const flow = (d, a, b) => `<defs><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="${C.pain}"/><stop offset=".5" stop-color="${C.between}"/><stop offset="1" stop-color="${C.accent}"/></linearGradient></defs>
+<path class="case" pathLength="100" stroke-dasharray="100 120" d="${d}" fill="none" stroke="${C.ground}" stroke-width="17" stroke-linecap="round" opacity=".72"/><path class="line" pathLength="100" stroke-dasharray="100 100" d="${d}" fill="none" stroke="url(#flow)" stroke-width="5.5" stroke-linecap="round"/>`;
+const mark = (x) => `<svg class="mark" width="1080" height="1350" viewBox="0 0 1080 1350" aria-hidden="true">${x}</svg>`;
 // 아픈 곳(고리)에서 원인(점)으로 이어지는 선. 원인이 글에 없으면 고리만 둔다
-function trace(a, b, bend = 0) {
-  const d = b && `M${a} C${a[0] + bend} ${a[1] + 150} ${b[0] + bend * .4} ${b[1] - 170} ${b}`, ring = (cls, [x, y], r, c, o) => `<g class="${cls}"><circle class="wave" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3" opacity="0"/><circle cx="${x}" cy="${y}" r="${r}" fill="${C.ground}" fill-opacity="${o}" stroke="${c}" stroke-width="3.5"/><circle cx="${x}" cy="${y}" r="12" fill="${c}"/></g>`;
-  const line = b ? `<defs><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="${C.pain}"/><stop offset=".5" stop-color="${C.between}"/><stop offset="1" stop-color="${C.accent}"/></linearGradient></defs>
-<path class="case" pathLength="100" stroke-dasharray="100 120" d="${d}" fill="none" stroke="${C.ground}" stroke-width="17" stroke-linecap="round" opacity=".72"/><path class="line" pathLength="100" stroke-dasharray="100 100" d="${d}" fill="none" stroke="url(#flow)" stroke-width="5.5" stroke-linecap="round"/>` : '';
-  return `<svg class="mark" width="1080" height="1350" viewBox="0 0 1080 1350" aria-hidden="true">${line}${ring('from', a, 42, C.pain, .42)}${b ? ring('to', b, 30, C.accent, .5) : ''}</svg>`;
+const trace = (a, b, bend = 0) => mark(`${b ? flow(`M${a} C${a[0] + bend} ${a[1] + 150} ${b[0] + bend * .4} ${b[1] - 170} ${b}`, a, b) : ''}${ring('from', a, 42, C.pain, .42)}${b ? ring('to', b, 30, C.accent, .5) : ''}`);
+// 사진 속 두 숫자를 잇는 선(체중계 120에서 78로)
+function link(x, h, r) { const { p, at } = place(x, h), [a, b] = p.marks.map(at), y = r + 170; return mark(flow(`M${a[0]} ${a[1] + r} C${a[0] + 50} ${a[1] + y} ${b[0] - 50} ${b[1] + y} ${b[0]} ${b[1] + r}`, a, b) + ring('from', a, r, C.pain, 0) + ring('to', b, r, C.accent, 0)); }
+
+// 막대 셋. 낱말이 있으면 낱말을, 없으면 글에 적힌 값과 단위를 적는다
+function graph(s, { w, x, y, step, lab, word, h }) {
+  const list = (Array.isArray(s.bars) ? s.bars : []).slice(0, 3), val = (b) => Number(b.value) || 0, top = Math.max(Number(s.max_value) || 0, ...list.map(val), 1e-6), dec = Number.isFinite(Number(s.decimals)) && T(s.decimals) !== '' ? Number(s.decimals) : list.some((b) => val(b) % 1) ? 1 : 0, words = list.length && list.every((b) => T(b.word));
+  return list.map((b, i) => { const c = [C.accent, C.mid, C.pain][i]; return `<div class="row r${i}" style="left:${x}px;top:${y + i * step}px;width:${w}px;height:${lab + 66}px"><span class="lab" style="font-size:${lab}px">${esc(b.label)}</span><span class="word" style="font-size:${word}px;color:${c}">${esc(words ? b.word : val(b).toFixed(dec) + T(s.unit))}</span><i class="rail"></i><i class="bar" style="width:${Math.max(24, Math.round(w * val(b) / top))}px;height:${h}px;background:${c}"></i></div>`; }).join('');
 }
 
 function card(d) {
-  const [s1, s2, s3, s4, s5, s6] = [1, 2, 3, 4, 5, 6].map((i) => d['slide' + i] || {}), { zone, cause, ask, photos } = pick(d), Z = SCENE[zone], pages = [];
+  const [s1, s2, s3, s4, s5, s6] = [1, 2, 3, 4, 5, 6].map((i) => d['slide' + i] || {}), { zone, cause, ask, photos } = pick(d), Z = SCENE[zone], pages = [], marks = !Z && photoOf(photos.cover).marks;
   const lit = (o) => ({ ...o, tint: (o.tint || []).filter(([c]) => cause || c !== 'cause') });
   const add = (tone, moves, html) => pages.push({ n: pages.length + 1, tone, moves, html });
 
   // 1 표지
   const cv = Z && plate(Z.cover[0], { ...lit(Z.cover[1]), fade: 'linear-gradient(#000 0 640px,transparent 830px)' });
-  add('dark', !no(d.slide1_motion), `${Z ? `<div class="cam" style="transform-origin:${Z.cover[1].to[0]}px ${Z.cover[1].to[1]}px">${glow(...Z.glow)}${cv.html}${trace(cv.at(...Z.ring), cause && cv.at(...Z.dot), Z.bend)}</div>` : photo(photos.cover, { h: 880, box: 850, top: 0, veil: down(50, 97) })}
+  add('dark', !no(d.slide1_motion), `${Z ? `<div class="cam" style="transform-origin:${Z.cover[1].to[0]}px ${Z.cover[1].to[1]}px">${glow(...Z.glow)}${cv.html}${trace(cv.at(...Z.ring), cause && cv.at(...Z.dot), Z.bend)}</div>` : `<div class="cam">${photo(photos.cover, { h: 880, box: 850, top: 0, veil: down(50, 97) })}${marks ? link(photos.cover, 880, 66) : ''}</div>`}
 <div class="txt" style="bottom:164px">${lines('h1', s1.headline_line1, s1.headline_line2, { px: 120, min: 74, max: 920 })}<p data-lines="2,34" style="margin-top:26px">${esc(s1.subcopy_line1)}</p></div>${foot('@120to78_fit', '9년 차 물리치료사 · 트레이너')}`);
 
   // 2 현장 이야기
   add('dark', false, `${photo(photos.scene, { dim: .06, veil: down(45, 96) })}
 <div class="txt" style="top:742px">${lines('h2', s2.headline_line1, s2.headline_line2 || `${T(s2.headline_accent)}${s2.headline_line2_tail || ''}`, { px: 88, min: 60 })}<p data-lines="3,34" style="margin-top:30px;max-width:860px">${esc(s2.body_line1 || s2.body_summary)}</p></div>${foot('@120to78_fit')}`);
 
-  // 3 그래프. 낱말이 있으면 낱말을, 없으면 글에 적힌 값과 단위를 적는다
-  const list = (Array.isArray(s3.bars) ? s3.bars : []).slice(0, 3), val = (b) => Number(b.value) || 0, top = Math.max(Number(s3.max_value) || 0, ...list.map(val), 1e-6), dec = Number.isFinite(Number(s3.decimals)) && T(s3.decimals) !== '' ? Number(s3.decimals) : list.some((b) => val(b) % 1) ? 1 : 0;
-  const G = Z ? { w: 560, y: 640, step: 168, lab: 38, word: 44, h: 18 } : { w: 912, y: 610, step: 184, lab: 44, word: 54, h: 22 }, words = list.length && list.every((b) => T(b.word));
-  const bars = list.map((b, i) => { const c = [C.accent, C.mid, C.pain][i]; return `<div class="row r${i}" style="top:${G.y + i * G.step}px;width:${G.w}px;height:${G.lab + 66}px"><span class="lab" style="font-size:${G.lab}px">${esc(b.label)}</span><span class="word" style="font-size:${G.word}px;color:${c}">${esc(words ? b.word : val(b).toFixed(dec) + T(s3.unit))}</span><i class="rail"></i><i class="bar" style="width:${Math.max(24, Math.round(G.w * val(b) / top))}px;height:${G.h}px;background:${c}"></i></div>`; }).join('');
+  // 3 그래프
   const why = /^(이걸|이것|이런|이렇게|그래서|그걸|그러면|그런)/.test(T(s3.body_line2)) || !T(s3.body_line2) ? s3.body_line1 : s3.body_line2, sd = Z && plate('side', { ...Z.side, cls: 'faintink' });
   add('dark', true, `${Z ? `<div class="cam" style="transform-origin:${Z.side.to[0]}px ${Z.side.to[1]}px">${glow(920, zone === 'back' ? 700 : 420, 560, 700)}${sd.html}<svg class="mark" width="1080" height="1350" viewBox="0 0 1080 1350"><g class="from">${(([x, y]) => `<circle class="wave" cx="${x}" cy="${y}" r="58" fill="none" stroke="${C.pain}" stroke-width="3" opacity="0"/>`)(sd.at(...Z.hot))}</g></svg></div>` : glow(760, 860, 820, 560)}
-<div class="txt" style="top:116px">${lines('h2', s3.headline_line1, s3.headline_line2, { px: Z ? 84 : 92, min: 58, keep: true })}<p data-lines="${Z ? 3 : 2},34" style="margin-top:28px;max-width:${Z ? 590 : 880}px">${esc(why)}</p></div>${bars}${foot(esc(s3.safe_zone_label) || '@120to78_fit')}`);
+<div class="txt" style="top:116px">${lines('h2', s3.headline_line1, s3.headline_line2, { px: Z ? 84 : 92, min: 58, keep: true })}<p data-lines="${Z ? 3 : 2},34" style="margin-top:28px;max-width:${Z ? 590 : 880}px">${esc(why)}</p></div>${graph(s3, Z ? { w: 560, x: 84, y: 640, step: 168, lab: 38, word: 44, h: 18 } : { w: 912, x: 84, y: 610, step: 184, lab: 44, word: 54, h: 22 })}${foot(esc(s3.safe_zone_label) || '@120to78_fit')}`);
 
   // 4 바꾸기
-  const wide = Z ? 600 : 912, swap = [s4.row_stop, s4.row_core, s4.row_goal].map((r = {}, i) => `<div class="swap w${i}" style="top:${420 + i * 218}px;width:${wide}px"><span class="old" data-fit="${wide - 12},32" style="font-size:44px">${esc(r.left_title)}<i></i></span><span class="new serif" data-fit="${wide},50" style="font-size:74px">${esc(r.right_title)}</span></div>`).join('');
+  const wide = Z ? 600 : 912, swap = [s4.row_stop, s4.row_core, s4.row_goal].map((r = {}, i) => `<div class="swap w${i}" style="top:${420 + i * 218}px;width:${wide}px"><span class="old" data-fit="${wide - 12},32" style="font-size:44px">${esc(r.left_title)}<i></i><i></i></span><span class="new serif" data-fit="${wide},50" style="font-size:74px">${esc(r.right_title)}</span></div>`).join('');
   add('paper', true, `${Z ? plate('cage', Z.half).html : ''}<div class="txt" style="top:112px">${lines('h2', s4.headline_line1, s4.headline_line2, { px: 88, min: 60 })}</div>${swap}<div class="txt stop"><p data-lines="2,34">${esc(s4.stop_rule)}</p></div>${foot('@120to78_fit')}`);
 
   // 5 한 문장
@@ -68,13 +73,13 @@ function card(d) {
 
   const own = `#root{width:1080px;height:1350px}h1{line-height:1.25}h2{line-height:1.3}p{font-size:42px;line-height:1.52}
 .txt{position:absolute;left:84px;right:72px;z-index:1}.dark .shade::before{content:"";position:absolute;z-index:-1;inset:-170px -84px -170px;background:linear-gradient(${C.ground}00,${C.ground}E6 34%)}.foot{position:absolute;z-index:2;left:84px;right:84px;bottom:72px;display:flex;justify-content:space-between;font-size:34px}.dark .foot{color:${C.faint}}.paper .foot{color:${C.paperFaint}}
-.row{position:absolute;left:84px}.lab{position:absolute;left:0;bottom:44px;line-height:1.16;color:${C.label}}.word{position:absolute;right:0;bottom:40px;line-height:1.1;font-weight:700}.rail{position:absolute;left:0;right:0;bottom:16px;height:2px;background:${C.ivory}30}.bar{position:absolute;left:0;bottom:8px;border-radius:12px}
+.row{position:absolute}.lab{position:absolute;left:0;bottom:44px;line-height:1.16;color:${C.label}}.word{position:absolute;right:0;bottom:40px;line-height:1.1;font-weight:700}.rail{position:absolute;left:0;right:0;bottom:16px;height:2px;background:${C.ivory}30}.bar{position:absolute;left:0;bottom:8px;border-radius:12px}
 .swap{position:absolute;left:84px;height:218px;padding-top:30px}.old{position:relative;display:inline-block;white-space:nowrap;color:${C.paperOld}}.old i{position:absolute;left:-6px;right:-6px;top:56%;height:3px;background:${C.paperPain};opacity:.62;border-radius:2px;transform-origin:0 50%}.new{display:block;white-space:nowrap;font-weight:700;line-height:1.35}
 .stop{bottom:158px;border-top:2px solid ${C.ink}2e;padding-top:26px}.stop p{font-size:38px;color:${C.paperPainText}}
 .opt{position:absolute;top:948px;width:440px;display:flex;align-items:baseline;gap:18px;font-size:42px;font-weight:700}.opt b{font-weight:700;font-size:84px;line-height:1}.opt span{text-wrap:balance}
 .choice{position:absolute;left:84px;right:84px;height:290px;border-top:2px solid ${C.ink}2e;padding-top:34px;display:flex;gap:44px}.choice b{width:118px;font-weight:700;font-size:210px;line-height:.98}.choice div{padding-top:20px}.big{display:block;white-space:nowrap;font-weight:700;line-height:1.3}.choice p{margin-top:10px;font-size:40px}
 .me{margin-top:46px;font-weight:700;font-size:60px;letter-spacing:-.02em}`;
-  const setup = JSON.stringify({ kind: 'card', zone, ask, cause, sec: SEC, count: pages.length });
+  const setup = JSON.stringify({ kind: 'card', zone, ask, cause, trace: Boolean(Z ? cause : marks), sec: SEC, count: pages.length });
   const html = `<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1350"><style>${css}${own}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${pages.length * SEC}" data-fps="30" data-width="1080" data-height="1350">
 ${pages.map((p) => `<section id="p${p.n}" class="clip page ${p.tone}" data-start="${(p.n - 1) * SEC}" data-duration="${SEC}" data-track-index="0">${p.html}</section>`).join('\n')}
@@ -83,4 +88,4 @@ ${pages.map((p) => `<section id="p${p.n}" class="clip page ${p.tone}" data-start
 start(${setup});</script></body></html>`;
   return { html, sec: SEC, pages: pages.map(({ n, moves }) => ({ n, moves })) };
 }
-module.exports = { card, esc, no, sentence, glow, photo, trace, lines, down };
+module.exports = { card, esc, no, glow, photo, link, trace, lines, down, graph };

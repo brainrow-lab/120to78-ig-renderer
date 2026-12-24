@@ -34,6 +34,10 @@ const SCENE = {
     side: { k: .6, from: [2300, 470], to: [958, 250], clip: [1770, 192, 2600, 3772], fade: 'linear-gradient(#000 0 1010px,transparent 1290px)', wipe: SPINE, tint: [['ache', 2280, 430, 330, 300, .95]] },
     half: { k: .7, from: [1450, 1400], to: [1074, 770], fade: 'linear-gradient(transparent 230px,#000 420px 930px,transparent 1096px)', wipe: NAPE, tint: [['cause', 1450, 1380, 260, 620, 1]] },
     say: { k: .66, from: [1440, 640], to: [560, 560], fade: 'linear-gradient(transparent 380px,#000 470px 960px,transparent 1160px)', wipe: NAPE, tint: [['ache', 1410, 640, 230, 250, .95], ['cause', 1450, 1330, 300, 520, .95]] },
+    reel: {
+      cover: { k: 1.25, to: [560, 500], fade: 'linear-gradient(transparent 110px,#000 450px 860px,rgba(0,0,0,.2) 1060px,rgba(0,0,0,.12) 1520px,transparent 1880px)' }, side: { k: .64, to: [960, 760], fade: 'linear-gradient(transparent 500px,#000 640px 1560px,transparent 1860px)' },
+      half: { k: .77, to: [1100, 960], fade: 'linear-gradient(transparent 560px,#000 760px 1100px,transparent 1290px)' }, say: { k: .8, to: [540, 430], fade: 'linear-gradient(transparent 120px,#000 330px 740px,transparent 960px)' }, from: [1440, 640],
+    },
   },
   back: {
     glow: [560, 430], ring: [1318, 2440], dot: [1420, 2990], bend: -22, hot: [2260, 2440],
@@ -41,6 +45,10 @@ const SCENE = {
     side: { k: .56, from: [2250, 2420], to: [900, 756], clip: [1770, 1180, 2600, 3772], fade: 'linear-gradient(transparent 330px,#000 520px 1150px,transparent 1330px)', wipe: SPINE, tint: [['ache', 2220, 2440, 400, 520, .95]] },
     half: { k: .6, from: [1450, 2700], to: [1096, 806], fade: 'linear-gradient(transparent 400px,#000 560px 930px,transparent 1096px)', wipe: LOW, tint: [['cause', 1440, 2950, 700, 430, 1]] },
     say: { k: .62, from: [1440, 2400], to: [560, 664], fade: 'linear-gradient(transparent 400px,#000 590px 980px,transparent 1160px)', wipe: LOW, tint: [['ache', 1440, 2400, 260, 340, .95], ['cause', 1420, 3000, 560, 380, .95]] },
+    reel: {
+      cover: { k: .76, to: [540, 520], fade: 'linear-gradient(transparent 110px,#000 450px 860px,rgba(0,0,0,.2) 1060px,rgba(0,0,0,.12) 1520px,transparent 1880px)' }, side: { k: .62, to: [930, 1000], fade: 'linear-gradient(transparent 540px,#000 740px 1400px,transparent 1700px)' },
+      half: { k: .67, to: [1120, 960], fade: 'linear-gradient(transparent 560px,#000 760px 1100px,transparent 1290px)' }, say: { k: .74, to: [540, 450], fade: 'linear-gradient(transparent 120px,#000 330px 740px,transparent 960px)' }, from: [1440, 2400],
+    },
   },
 };
 module.exports = { PLATES, SCENE, plate };

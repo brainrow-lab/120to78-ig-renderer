@@ -89,6 +89,7 @@ jobs:
           raw_id = str(data.get("job_id") or data.get("ig_row_id") or dt.datetime.now(dt.timezone.utc).strftime("job_%Y%m%d_%H%M%S"))
           safe_id = re.sub(r"[^A-Za-z0-9._-]", "_", raw_id)
           data["job_id"] = safe_id
+          data["render_mode"] = render_mode
           Path("/tmp/payload.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
           owner = os.environ["GITHUB_REPOSITORY_OWNER"]
@@ -104,45 +105,31 @@ jobs:
 
       - name: Cache Playwright browsers
         if: steps.prep.outputs.render_mode != 'keyframes'
-        id: pw-cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ steps.prep.outputs.render_mode }}-${{ runner.os }}-${{ hashFiles('renderer/look/package-lock.json') }}
+          key: playwright-look-${{ runner.os }}-${{ hashFiles('renderer/look/package-lock.json') }}
 
-      - name: Install dependencies (Playwright + Pillow + FFmpeg)
+      - name: Install dependencies (Chromium + FFmpeg, or Pillow for keyframes)
         run: |
           if [ "${{ steps.prep.outputs.render_mode }}" = "keyframes" ]; then
             pip install --quiet pillow
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg >/dev/null
-          elif [ "${{ steps.prep.outputs.render_mode }}" = "carousel" ]; then
+          else
             npm ci --prefix renderer/look --no-audit --no-fund
             node renderer/look/node_modules/playwright-core/cli.js install chromium-headless-shell
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
-          else
-            pip install --quiet playwright==1.49.1 pillow
-            if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
-              playwright install chromium
-            fi
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
           fi
 
-      - name: Render Carousel, 9:16 Reels v2, or Viral Keyframes Sheet
+      - name: Render the cards or the reel (renderer/look), or the viral keyframes sheet
         run: |
           if [ "${{ steps.prep.outputs.render_mode }}" = "keyframes" ]; then
             python3 renderer/extract_keyframes.py \
               --payload /tmp/payload.json \
               --out-dir /tmp/rendered_job \
               --base-url "${{ steps.prep.outputs.base_url }}"
-          elif [ "${{ steps.prep.outputs.render_mode }}" = "reel" ]; then
-            python3 renderer/reels_renderer.py \
-              --payload /tmp/payload.json \
-              --out-dir /tmp/rendered_job \
-              --base-url "${{ steps.prep.outputs.base_url }}" \
-              --fps 30
           else
             node renderer/look/render.js \
               --payload /tmp/payload.json \
