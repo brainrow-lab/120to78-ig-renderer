@@ -60,6 +60,9 @@ function motion(o) {
     to('#p1 .to', { opacity: 1, duration: .25 }, 1.95); wave('#p1 .to .wave', o.zone === 'photo' ? 1.7 : 3.2, 2.05); to('#p1 .tint.cause', { opacity: .95, duration: .8, ease: 'power2.out' }, 2);
   } else relight('#p1', .3, .3, 1.5);
   wave('#p1 .from .wave', o.zone === 'photo' ? 1.7 : 2.5, .4); to('#p1 .tint.ache', { opacity: .45, duration: .35 }, .3); to('#p1 .tint.ache', { opacity: 1, duration: .5 }, .65); to('#p1 .tint.ache', { opacity: .95, duration: .3 }, 4.4);
+  // 2 현장 이야기: 카메라가 사진으로 천천히 다가가고, 제목에서 이야기로 불이 옮겨 간다. 읽는 중에 꺼지지 않게 이야기는 반만 어두워진다
+  a = o.sec; from('#p2 .shot', { scale: 1, x: 0 }, { scale: 1.07, x: -26, duration: 2.5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0); relight('#p2', .3, .25, 1.05);
+  to('#p2 .txt p', { opacity: .5, duration: .4 }, .25); to('#p2 .txt p', { opacity: 1, duration: .8, ease: 'power2.out' }, 1.85);
   // 3 그래프: 막대가 하나씩 자라고, 마지막 막대와 함께 아픈 곳이 붉어진다
   a = 2 * o.sec; breathe('#p3 .cam', 1.03);
   to('#p3 .bar', { width: 0, duration: .4, ease: 'power2.in' }, .2); to('#p3 .word', { opacity: 0, duration: .25 }, .2); to('#p3 .tint.ache', { opacity: 0, duration: .4 }, .2);
@@ -71,9 +74,19 @@ function motion(o) {
   // 5 한 문장: 아픈 곳에서 원인으로 불이 옮겨 간다
   a = 4 * o.sec; breathe('#p5 .cam', 1.035); breathe('#p5 .shot', 1.06); relight('#p5', .26, .25, o.cause ? 2.2 : 1.5);
   to('#p5 .tint.cause', { opacity: 0, duration: .45 }, .25); to('#p5 .tint.ache', { opacity: .35, duration: .4 }, .25); to('#p5 .tint.ache', { opacity: .95, duration: .6 }, .75); to('#p5 .tint.cause', { opacity: .95, duration: 1.3, ease: 'power2.inOut' }, 1.9);
-  // 6 물음: 기운 쪽이 바로 섰다가 돌아온다
+  // 6 물음: 기운 쪽이 바로 섰다가 돌아온다. 글로 묻는 장은 1번과 2번이 차례로 켜졌다가 둘 다 켜지고, 끝에 댓글 안내에 불이 온다
   a = 5 * o.sec; const deg = o.ask === 'sitting' ? -22 : -5;
   if (o.ask) { to('#hat,#hal', { rotation: 0, duration: .8, ease: 'sine.inOut' }, .3); to('#hat,#hal', { rotation: deg, duration: 1.5, ease: 'power2.inOut' }, 1.5); }
+  else {
+    to('#p6 .choice', { opacity: .24, duration: .35 }, .25); to('#p6 .txt p', { opacity: .5, duration: .35 }, .25);
+    [[1, .75], [2, 2.05]].forEach(([i, t]) => {
+      const q = '#p6 .c' + i; to(q, { opacity: 1, duration: .3, ease: 'power2.out' }, t); from(q + ' .run', { scaleX: 0, opacity: 1 }, { scaleX: 1, opacity: 1, duration: .75, ease: 'power2.inOut' }, t); from(q + ' b', { scale: 1 }, { scale: 1.09, duration: .26, ease: 'sine.inOut', yoyo: true, repeat: 1 }, t + .05);
+      if (i === 1) to(q, { opacity: .24, duration: .35 }, 1.95);
+    });
+    to('#p6 .choice', { opacity: 1, duration: .45 }, 3.25); to('#p6 .txt p', { opacity: 1, duration: .5, ease: 'power2.out' }, 3.5); to('#p6 .run', { opacity: 0, duration: .5 }, 4.2);
+  }
+  // 7 마무리: 사진이 천천히 다가오고, 둘째 줄과 저장하라는 말에 차례로 불이 켜진다
+  a = 6 * o.sec; breathe('#p7 .shot', 1.05); relight('#p7', .3, .25, 1.2); from('#p7 .foot', { filter: 'brightness(1)' }, { filter: 'brightness(1.5)', duration: .5, ease: 'power2.out' }, 2.3); to('#p7 .foot', { filter: 'brightness(1)', duration: .5 }, 4.3);
   main.set({}, {}, o.count * o.sec);
   return main;
 }

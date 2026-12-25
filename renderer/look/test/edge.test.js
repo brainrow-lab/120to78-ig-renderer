@@ -10,6 +10,22 @@ const rows = (p, png, from, to) => p.evaluate(async ([src, a, b]) => {
   const d = g.getImageData(0, 0, c.width, c.height).data, w = c.width * 4; return Array.from({ length: c.height }, (_, y) => { let s = 0; for (let x = 0; x < w; x += 4) s += d[y * w + x] * .3 + d[y * w + x + 1] * .59 + d[y * w + x + 2] * .11; return s / c.width; });
 }, ['data:image/png;base64,' + png.toString('base64'), from, to]);
 
+test('2장·5장·7장 사진이 움직여도 사진 끝에 선이 생기지 않는다', { skip }, async () => {
+  const { chromium } = require('playwright-core'), b = await chromium.launch({ executablePath: process.env.CHROME_EXECUTABLE_PATH }), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edge-')), found = [];
+  try {
+    const f = path.join(dir, 'a.html'), c = card(DIET); fs.writeFileSync(f, c.html);
+    await Promise.all([2, 5, 7].map(async (n) => {
+      const o = await open(b, pathToFileURL(f).href, 1080, 1350);
+      // 사진과 막만 남기고 사진 밖을 본다. 사진 안쪽 4px까지 넣는다. 5장은 사진이 화면 아래 끝까지라 위쪽을 본다
+      const [from, to] = await o.p.evaluate((k) => { show(k); const p = document.querySelector('#p' + k + ' .photo'); if (!p) throw new Error(k + '장에 사진이 없어요'); for (const e of document.querySelectorAll('#p' + k + ' *')) if (!p.contains(e) && !e.contains(p)) e.style.visibility = 'hidden'; const r = p.getBoundingClientRect(); return r.bottom < 1300 ? [Math.round(r.bottom) - 4, 1310] : [60, Math.round(r.top) + 4]; }, n);
+      assert.ok(to - from > 100, n + '장: 볼 줄이 없어요');
+      for (const s of [0, .5, 1, 1.4, 1.8, 2.5, 3.2, 3.6, 4.4, 4.9]) { await o.p.evaluate((x) => seek(x), (n - 1) * c.sec + s); const r = await rows(o.p, await o.shot(), from, to), low = Math.min(...r), top = Math.max(...r); if (top - low > EVEN) found.push(`${n}장 ${s}초 ${from + r.indexOf(top)}줄 +${(top - low).toFixed(1)}`); }
+      await o.p.close();
+    }));
+    assert.deepEqual(found, []);
+  } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('표지 사진이 움직여도 사진 아래에 선이 생기지 않는다', { skip }, async (t) => {
   const { chromium } = require('playwright-core'), b = await chromium.launch({ executablePath: process.env.CHROME_EXECUTABLE_PATH }), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edge-'));
   try {

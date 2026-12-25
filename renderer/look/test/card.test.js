@@ -3,17 +3,14 @@ const { NECK, BACK, DIET, post } = require('./post.js'), { card } = require('../
 const page = (d, n) => card(d).html.split(`<section id="p${n}"`)[1].split('</section>')[0];
 const width = (h) => [...h.matchAll(/class="bar"[^>]*width:(\d+)px/g)].map((m) => +m[1]);
 
-test('일곱 장이고, 다섯 장이 움직인다', () => {
-  for (const d of [NECK, BACK]) assert.deepEqual(card(d).pages.map((p) => p.moves), [true, false, true, true, true, true, false]);
-});
-
-test('사진 글의 물음 쪽은 움직일 그림이 없어 사진 한 장으로 둔다', () => {
-  assert.deepEqual(card(DIET).pages.map((p) => p.moves), [true, false, true, true, true, false, false]);
+// 2026-12-25: 멈춰 있던 2장·6장·7장도 움직이게 했다
+test('일곱 장이 모두 움직인다', () => {
+  for (const d of [NECK, BACK, DIET]) assert.deepEqual(card(d).pages.map((p) => p.moves), Array(7).fill(true));
 });
 
 test('표지 움직임을 끄거나 마지막 장을 빼면 그대로 따른다', () => {
   assert.equal(card(post(NECK, { slide1_motion: false })).pages[0].moves, false);
-  assert.equal(card(post(NECK, { slide1_motion: 'FALSE' })).pages[0].moves, false);
+  assert.deepEqual(card(post(NECK, { slide1_motion: 'FALSE' })).pages.map((p) => p.moves), [false, true, true, true, true, true, true]);
   assert.equal(card(post(NECK, { include_back_cover: false })).pages.length, 6);
 });
 

@@ -5,15 +5,15 @@ const BASE = 'https://x.test/jobs/T-1', of = (d, more = {}) => manifest(d, card(
 test('결과 목록은 n8n이 읽는 모양 그대로다', () => {
   const m = of(NECK);
   assert.equal(m.status, 'ok'); assert.equal(m.job_id, 'T-1'); assert.equal(m.slide_count, 7);
-  assert.deepEqual(m.media_urls.map((u) => u.replace(BASE + '/', '')), ['01.mp4', '02.jpg', '03.mp4', '04.mp4', '05.mp4', '06.mp4', '07.jpg']);
-  assert.deepEqual(m.media_types, ['VIDEO', 'IMAGE', 'VIDEO', 'VIDEO', 'VIDEO', 'VIDEO', 'IMAGE']);
-  assert.equal(m.preview_thumbs[0], BASE + '/01_thumb.jpg'); assert.equal(m.preview_thumbs[1], BASE + '/02.jpg');
+  assert.deepEqual(m.media_urls.map((u) => u.replace(BASE + '/', '')), ['01.mp4', '02.mp4', '03.mp4', '04.mp4', '05.mp4', '06.mp4', '07.mp4']);
+  assert.deepEqual(m.media_types, Array(7).fill('VIDEO'));
+  assert.equal(m.preview_thumbs[0], BASE + '/01_thumb.jpg'); assert.equal(m.preview_thumbs[1], BASE + '/02_thumb.jpg');
   assert.equal(m.slide1_motion, true); assert.equal(m.include_back_cover, true); assert.equal(m.slide2_mode, 'photo');
 });
 
 test('표지를 멈추고 마지막 장을 빼면 목록도 바뀐다', () => {
   const m = of(post(NECK, { slide1_motion: false, include_back_cover: false }));
-  assert.equal(m.media_urls[0], BASE + '/01.jpg'); assert.equal(m.media_types[0], 'IMAGE'); assert.equal(m.slide_count, 6); assert.equal(m.slide1_motion, false);
+  assert.equal(m.media_urls[0], BASE + '/01.jpg'); assert.equal(m.media_types[0], 'IMAGE'); assert.equal(m.preview_thumbs[0], BASE + '/01.jpg'); assert.equal(m.slide_count, 6); assert.equal(m.slide1_motion, false);
 });
 
 test('적힌 사진을 못 받으면 목록에 표시하고, 살펴볼 것도 함께 적는다', () => {
