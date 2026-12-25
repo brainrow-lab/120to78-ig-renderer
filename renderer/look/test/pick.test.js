@@ -39,6 +39,19 @@ test('글에 적힌 사진을 쓰고, 한 편 안에서 같은 사진을 두 번
   assert.equal(pick(post(NECK, { evidence_photo_url: site + 'scene_barbell_rack.jpg' })).photos.end, 'scene_kettlebell_floor');
 });
 
+// 2026-12-25: 신발 끈 이야기를 하는 장에 접시 사진이 나왔다. 2장과 5장은 글이 고른 사진이 먼저다
+test('2장과 5장에 쓸 사진을 글이 고를 수 있다', () => {
+  const site = 'https://brainrow-lab.github.io/120to78-ig-renderer/assets/', url = { evidence_photo_url: site + 'real_scale_120to78.jpg' };
+  const p = pick(post(DIET, { ...url, slide2: { photo_asset_id: 'scene_park_walking_path' }, slide5: { photo_asset_id: 'scene_evening_tea_table' } })).photos;
+  assert.deepEqual([p.cover, p.scene, p.say], ['real_scale_120to78', 'scene_park_walking_path', 'scene_evening_tea_table']);
+  // 표지와 같은 사진이거나 없는 사진이면 지금까지처럼 주제에 맞춰 고른다
+  const was = pick(post(DIET, url)).photos;
+  for (const id of ['real_scale_120to78', 'scene_nothing', '']) assert.deepEqual(pick(post(DIET, { ...url, slide2: { photo_asset_id: id }, slide5: { photo_asset_id: id } })).photos, was, id);
+  // 5장이 고른 사진을 2장이 먼저 가져가지 않는다
+  const q = pick(post(DIET, { ...url, slide5: { photo_asset_id: was.scene } })).photos;
+  assert.equal(q.say, was.scene); assert.equal(new Set(Object.values(q)).size, 4);
+});
+
 // 2026-12-24: 운동 글이 바벨 사진을 고르면 마지막 장에 쓸 사진이 남지 않아 그리다가 멈췄다
 test('어떤 글이 어떤 사진을 골라도 자리마다 저마다 다른 사진이 있다', () => {
   const site = 'https://brainrow-lab.github.io/120to78-ig-renderer/assets/';

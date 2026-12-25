@@ -38,6 +38,16 @@ test('글이 빠짐없이 들어간다', () => {
   }
 });
 
+// 2026-12-25: 새해 목표를 말하는 카드의 마지막 장에도 '운동 전 꺼내 보려면 저장'이 나왔다
+test('마지막 장의 저장하라는 말은 글이 적은 말을 쓴다', () => {
+  const last = (save_note) => page(post(DIET, { slide6: { save_note } }), 7), usual = />운동 전 꺼내 보려면 저장</;
+  assert.match(last('새해 목표 적기 전에 꺼내 보세요.'), />저장해 두고 새해 목표 적기 전에 꺼내 보세요\.</);
+  assert.match(last('내일 아침 체중 보기 전 저장해 두세요.'), />내일 아침 체중 보기 전 저장해 두세요\.</);
+  // 비었거나 한 줄에 안 들어가게 길면 늘 쓰던 말을 쓴다
+  for (const x of ['', undefined, '아주 길어서 마지막 장 아래 한 줄에 다 들어가지 않을 것 같은 긴 말을 적어 두세요.']) assert.match(last(x), usual, String(x));
+  assert.doesNotMatch(last('<b>먹기</b> 전에 보세요.'), /<b>먹기/);
+});
+
 test('빈 칸이 있어도 undefined 같은 말이 새지 않는다', () => {
   const thin = { job_id: 'x', body_part: '목·어깨', slide1: { headline_line1: '목이 뻐근할 때,', headline_line2: '등부터' }, slide2: {}, slide3: { bars: [] }, slide4: {}, slide5: {}, slide6: {} };
   for (const d of [thin, { ...thin, body_part: '전신·대사' }]) assert.doesNotMatch(card(d).html.replace(/<script>[\s\S]*?<\/script>/g, ''), /undefined|NaN|\[object|null/);

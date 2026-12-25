@@ -31,11 +31,12 @@ function pick(d) {
   const q = say(d.slide6, 'question_line1 question_line2 opt1_title opt2_title');
   const ask = zone === 'neck' && /어깨.*(높|낮|기울|비슷|대칭)/s.test(q) ? 'shoulders' : zone === 'back' && /앉|의자|기대/.test(q) ? 'sitting' : '';
 
-  const url = T(d.evidence_photo_url), named = [url.split('/assets/').pop().replace(/\.(jpg|jpeg|png|webp)(\?.*)?$/i, ''), T((d.slide2 || {}).photo_asset_id)].find((x) => PHOTOS[x]);
+  const url = T(d.evidence_photo_url), own = (s) => [T((d[s] || {}).photo_asset_id)].find((x) => PHOTOS[x]), named = [url.split('/assets/').pop().replace(/\.(jpg|jpeg|png|webp)(\?.*)?$/i, ''), own('slide2')].find((x) => PHOTOS[x]);
   const mine = d.photo && d.photo.src ? d.photo : named, list = BY_TOPIC.find(([re]) => re.test(`${T(d.pillar)} ${part}`) || re.source === '.')[1], used = [];
   const take = (...from) => { const x = from.find((p) => p && !used.includes(p)); used.push(x); return x; };
   const first = take(mine, zone === 'neck' && 'scene_office_desk_posture', zone === 'back' && 'scene_evening_tea_table', ...list);
-  const photos = zone === 'photo' ? { cover: first, scene: take(...list), say: take(...list) } : { scene: first };
+  // 2장과 5장은 글이 고른 사진(photo_asset_id)이 먼저다. 5장이 고른 사진은 2장이 먼저 가져가지 않게 비켜 둔다
+  const last = own('slide5'), photos = zone === 'photo' ? { cover: first, scene: take(own('slide2'), ...list.filter((x) => x !== last)), say: take(last, ...list) } : { scene: first };
   photos.end = take('scene_barbell_rack', 'scene_kettlebell_floor', ...list);
   return { zone, ask, cause: zone !== 'photo' && CAUSE[zone].test(text + '\n' + say(d.slide5, 'principle_line1 principle_line2 footer_note')), photos };
 }

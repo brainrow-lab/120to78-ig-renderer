@@ -6,6 +6,8 @@ const no = (v) => /^(false|0|no|off)$/i.test(T(v));
 const sentence = (v) => T(v).split(/(?<=[.!?])\s/)[0];
 
 const glow = (x, y, w = 760, h = 640) => `<div class="glow" style="background:radial-gradient(ellipse ${w}px ${h}px at ${x}px ${y}px,${C.glow} 0%,${C.deep} 45%,${C.ground} 100%)"></div>`;
+// 마지막 장의 저장하라는 말. 글이 적은 말(save_note)에 '저장'이 없으면 앞에 붙이고, 비었거나 한 줄에 안 들어가면 늘 쓰던 말을 쓴다
+const saveLine = (v) => { const t = sentence(v), u = !t || /저장/.test(t) ? t : '저장해 두고 ' + t; return u && u.length <= 34 ? u : '운동 전 꺼내 보려면 저장'; };
 const foot = (a, b = '') => `<div class="foot"><span>${a}</span><span>${b}</span></div>`;
 const lines = (tag, a, b, { px, min, max = 912, keep = false } = {}) => `<${tag} data-fit="${max},${min}" style="font-size:${px}px"><span class="l1">${esc(a)}</span><span class="${keep ? '' : 'key '}l2">${esc(b)}</span></${tag}>`;
 
@@ -73,7 +75,7 @@ function card(d) {
 
   // 7 마무리
   if (!no(d.include_back_cover)) add('dark', false, `${photo(photos.end, { h: 830, top: 0, dim: -.1, sat: .45, veil: down(40, 96, '44') })}
-<div class="txt" style="top:700px"><h2 style="font-size:88px"><span>살만 빼는 운동 말고,</span><span class="key">몸이 오래 버티는 기준.</span></h2><div class="me">@120to78_fit</div><p style="margin-top:10px">9년 차 물리치료사 · 트레이너가 기록하는<br>관절·운동·식단 기준</p></div>${foot('운동 전 꺼내 보려면 저장')}`);
+<div class="txt" style="top:700px"><h2 style="font-size:88px"><span>살만 빼는 운동 말고,</span><span class="key">몸이 오래 버티는 기준.</span></h2><div class="me">@120to78_fit</div><p style="margin-top:10px">9년 차 물리치료사 · 트레이너가 기록하는<br>관절·운동·식단 기준</p></div>${foot(esc(saveLine(s6.save_note)))}`);
 
   const own = `#root{width:1080px;height:1350px}h1{line-height:1.25}h2{line-height:1.3}p{font-size:42px;line-height:1.52}
 .txt{position:absolute;left:84px;right:72px;z-index:1}.dark .shade::before{content:"";position:absolute;z-index:-1;inset:-170px -84px -170px;background:linear-gradient(${C.ground}00,${C.ground}E6 34%)}.foot{position:absolute;z-index:2;left:84px;right:84px;bottom:72px;display:flex;justify-content:space-between;font-size:34px}.dark .foot{color:${C.faint}}.paper .foot{color:${C.paperFaint}}
