@@ -1,0 +1,49 @@
+{
+  "job_id": "IG-2026-009_aa0oe",
+  "status": "ok",
+  "template_version": "xray_v1",
+  "scene": "back",
+  "slide1_motion": true,
+  "slide2_mode": "photo",
+  "include_back_cover": true,
+  "slide_count": 7,
+  "media_urls": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/01.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/02.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/03.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/04.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/05.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/06.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/07.jpg"
+  ],
+  "media_types": [
+    "VIDEO",
+    "IMAGE",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "IMAGE",
+    "IMAGE"
+  ],
+  "preview_thumbs": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/01_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/02.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/03_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/04_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/05_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/06.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-009_aa0oe/07.jpg"
+  ],
+  "file_sizes_kb": {
+    "04.mp4": 814.2,
+    "01.mp4": 3340.6,
+    "03.mp4": 2618.6,
+    "02.jpg": 222.1,
+    "06.jpg": 122.9,
+    "07.jpg": 186.9,
+    "05.mp4": 2742.1
+  },
+  "notes": [],
+  "rendered_at": "2026-12-25T01:01:29.066Z",
+  "elapsed_sec": 49.7
+}
