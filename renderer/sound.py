@@ -1,9 +1,13 @@
 """릴스 소리: 저작권 걱정 없는 배경음과 화면에 맞춘 효과음을 그때그때 만든다(18초, 정해진 씨앗이라 늘 같은 소리).
 
 혼자 돌리기: python3 renderer/sound.py --out 소리.wav --pillar 관절·통증 [--no-bgm]
+나레이션이 붙어 길어진 릴스: --plan 시간표.json --sfx 효과음.wav 를 더하면 그 길이로 만들고, --out에는 배경음만, --sfx에는 효과음만 적는다(목소리와 따로 섞으려고).
+시간표.json은 {"duration": 길이(초), "sfx": [효과음 아홉 개가 나는 때], "cues": [[때, "ping_a" | "ping_b" | "whoosh" | "click"], …]}. look/narrate.js가 만든다.
 """
 
 import argparse
+import io
+import json
 import math
 import random
 import struct
@@ -26,6 +30,8 @@ def synthesize_editorial_sfx(
     sr: int = 48000,
     pillar: str = "관절·통증",
     include_bgm: bool = True,
+    plan: dict = None,
+    sfx_wav: Path = None,
 ) -> str:
     """Synthesize 100% original copyright-free editorial Lo-Fi BGM + beat-synced tactile SFX.
 
@@ -37,6 +43,12 @@ def synthesize_editorial_sfx(
       - Always safe for Instagram (mute original audio to use IG trending audio) AND
         Threads/Shorts/Telegram (sounds complete out-of-the-box with zero copyright claims).
     """
+    # 나레이션 릴스(plan): 길이가 늘어난 만큼 끝맺음(드럼이 빠지고 마무리 화음이 울린 뒤 사라짐)을 뒤로 옮기고, 효과음은 제 움직임이 나오는 때로 옮긴다
+    if plan:
+        duration = float(plan["duration"])
+    at = [float(t) for t in plan["sfx"]] if plan else [1.88, 2.96, 4.00, 6.38, 7.72, 10.98, 12.22, 14.38, 15.62]
+    end = duration - 18.0
+    thud = at[4] - 7.72  # 그래프의 쿵 소리 앞에서 음악이 잠깐 빠지는 자리도 같이 옮긴다
     n = int(round(duration * sr))
     bgm_l = [0.0] * n
     bgm_r = [0.0] * n
@@ -237,12 +249,13 @@ def synthesize_editorial_sfx(
         n_bars = int(math.ceil(duration / bar_sec)) + 1
         for bar_idx in range(n_bars):
             bar_t0 = bar_idx * bar_sec
-            if bar_t0 >= 15.8:
+            # 늘어난 릴스에서는 마무리 화음이 울리기 시작한 뒤에 새 화음을 치지 않는다
+            if bar_t0 >= (15.18 + end if plan else 15.8):
                 break
             bass_m, chord_ms = cfg["chords"][bar_idx % 4]
             # Warm sub-bass on beat 1 (and gentle pickup on beat 3.5 before Beat 5)
             add_sub_bass(bar_t0, midi_hz(bass_m), min(bar_sec * 0.92, duration - bar_t0), amp=0.135)
-            if bar_t0 + 2.5 * beat_sec < 14.3:
+            if bar_t0 + 2.5 * beat_sec < 14.3 + end:
                 add_sub_bass(bar_t0 + 2.5 * beat_sec, midi_hz(bass_m), beat_sec * 1.15, amp=0.085)
 
             # Warm strummed Rhodes chord (subtle 18ms roll for organic human feel!)
@@ -252,43 +265,43 @@ def synthesize_editorial_sfx(
                 add_rhodes_note(bar_t0 + vi * 0.018, midi_hz(m), chord_dur, amp=cfg["chord_amp"], pan=pan, bright=0.18)
             # Soft ghost chord re-strike on beat 2.5 for modern chill groove
             t_ghost = bar_t0 + 2.5 * beat_sec
-            if t_ghost < 14.2:
+            if t_ghost < 14.2 + end:
                 for vi, m in enumerate(chord_ms[1:]):
                     pan = -0.28 + 0.56 * (vi / max(len(chord_ms) - 2, 1))
                     add_rhodes_note(t_ghost + vi * 0.014, midi_hz(m), beat_sec * 1.35, amp=cfg["chord_amp"] * 0.52, pan=pan, bright=0.14)
 
             # Drums play from 0.0s until Beat 5 dropout (14.4s)
-            if bar_t0 < 14.3:
+            if bar_t0 < 14.3 + end:
                 for kb in cfg["kick_beats"]:
                     tk = bar_t0 + kb * beat_sec
-                    if tk < 14.35 and not (7.52 <= tk <= 7.98):
+                    if tk < 14.35 + end and not (7.52 + thud <= tk <= 7.98 + thud):
                         stamp_mono(kick_buf, tk, 1.0, 1.0)
                         kick_times.append(tk)
                 for rb in cfg["rim_beats"]:
                     tr = bar_t0 + rb * beat_sec
-                    if tr < 14.35 and not (7.52 <= tr <= 7.98):
+                    if tr < 14.35 + end and not (7.52 + thud <= tr <= 7.98 + thud):
                         stamp_mono(rim_buf, tr, 0.88, 1.05)
                 # Brushed swung 8th-note hi-hat
                 for step_i in range(8):
                     swing = 0.022 if (step_i % 2 == 1) else 0.0
                     th = bar_t0 + step_i * (beat_sec * 0.5) + swing
-                    if th < 14.35 and not (7.52 <= th <= 7.98):
+                    if th < 14.35 + end and not (7.52 + thud <= th <= 7.98 + thud):
                         vel = cfg["hat_amp"] * (1.0 if step_i % 2 == 0 else 0.58)
                         stamp_mono(hat_buf, th, vel * 1.15, vel * 0.82)
 
         # Delicate felt electric-piano top motif (cycles cleanly over 4 bars)
         cycle_len = bar_sec * 4.0
-        for cyc in range(2):
+        for cyc in range(int(math.ceil(duration / cycle_len)) + 1):
             base_t = cyc * cycle_len
             for b_off, m_note, dur_b in cfg["melody"]:
                 tm = base_t + b_off * beat_sec
-                if tm < 15.2 and not (7.55 <= tm <= 8.05):
+                if tm < 15.2 + end and not (7.55 + thud <= tm <= 8.05 + thud):
                     add_rhodes_note(tm, midi_hz(m_note), dur_b * beat_sec * 1.25, amp=0.052, pan=0.22, bright=0.32)
 
         # Beat 5 Brand Ending warm resolving chord pad (15.50 -> 18.0s)
         for vi, fz in enumerate(cfg["resolve_hz"]):
             pan = -0.45 + 0.90 * (vi / max(len(cfg["resolve_hz"]) - 1, 1))
-            add_rhodes_note(15.48 + vi * 0.032, fz, 2.50, amp=0.058, pan=pan, bright=0.26)
+            add_rhodes_note(15.48 + end + vi * 0.032, fz, 2.50, amp=0.058, pan=pan, bright=0.26)
 
         # Subtle stereo studio room ambiance (3 fixed cross-channel reflections -> warm spatial depth!)
         taps = [(int(0.031 * sr), 0.16, 0.09), (int(0.067 * sr), 0.08, 0.13), (int(0.113 * sr), 0.07, 0.06)]
@@ -301,21 +314,22 @@ def synthesize_editorial_sfx(
         bgm_l, bgm_r = wet_l, wet_r
 
         # Apply smooth Beat-3 Breach Ducking (7.55-8.05s) + Intro/Outro Fades + Gentle Kick Pump
+        fade, d0, d1, d2, d3 = 17.05 + end, 7.50 + thud, 7.64 + thud, 7.96 + thud, 8.22 + thud
         for i in range(n):
             t = i / sr
             gain = 1.0
             if t < 0.08:
                 gain *= t / 0.08
-            elif t > 17.05:
-                u = min(1.0, (t - 17.05) / 0.95)
+            elif t > fade:
+                u = min(1.0, (t - fade) / 0.95)
                 gain *= 0.5 * (1.0 + math.cos(math.pi * u))
             # Dramatic Beat-3 Breach dropout right before & during the 7.72s breach impact
-            if 7.50 <= t < 7.64:
-                gain *= 1.0 - 0.78 * ((t - 7.50) / 0.14)
-            elif 7.64 <= t < 7.96:
+            if d0 <= t < d1:
+                gain *= 1.0 - 0.78 * ((t - d0) / 0.14)
+            elif d1 <= t < d2:
                 gain *= 0.22
-            elif 7.96 <= t < 8.22:
-                gain *= 0.22 + 0.78 * ((t - 7.96) / 0.26)
+            elif d2 <= t < d3:
+                gain *= 0.22 + 0.78 * ((t - d2) / 0.26)
             bgm_l[i] *= gain
             bgm_r[i] *= gain
 
@@ -407,30 +421,48 @@ def synthesize_editorial_sfx(
                 sfx_l[idx] += v
                 sfx_r[idx] += v
 
-    add_soft_ping(1.88, 520.0, 780.0, 0.12, 0.095)
-    add_whoosh(2.96, 0.25, 0.105)
-    add_soft_ping(4.00, 420.0, 560.0, 0.10, 0.08)
-    add_whoosh(6.38, 0.25, 0.105)
-    add_breach_thud(7.72, 0.26, 0.30)
-    add_whoosh(10.98, 0.25, 0.105)
-    add_switch_click(12.22, 0.055, 0.22)
-    add_whoosh(14.38, 0.25, 0.105)
-    add_warm_resolve(15.62, 0.55, 0.09)
+    add_soft_ping(at[0], 520.0, 780.0, 0.12, 0.095)
+    add_whoosh(at[1], 0.25, 0.105)
+    add_soft_ping(at[2], 420.0, 560.0, 0.10, 0.08)
+    add_whoosh(at[3], 0.25, 0.105)
+    add_breach_thud(at[4], 0.26, 0.30)
+    add_whoosh(at[5], 0.25, 0.105)
+    add_switch_click(at[6], 0.055, 0.22)
+    add_whoosh(at[7], 0.25, 0.105)
+    add_warm_resolve(at[8], 0.55, 0.09)
 
-    with wave.open(str(out_wav), "wb") as wf:
-        wf.setnchannels(2)
-        wf.setsampwidth(2)
-        wf.setframerate(sr)
-        frames = bytearray(n * 4)
-        pack_into = struct.pack_into
-        tanh = math.tanh
-        for i in range(n):
-            vl = tanh((bgm_l[i] + sfx_l[i]) * 1.12) * 0.90
-            vr = tanh((bgm_r[i] + sfx_r[i]) * 1.12) * 0.90
-            il = max(-32767, min(32767, int(vl * 32767)))
-            ir = max(-32767, min(32767, int(vr * 32767)))
-            pack_into("<hh", frames, i * 4, il, ir)
-        wf.writeframes(frames)
+    # 나레이션의 보충 표시가 나올 때 내는 작은 소리. 원래 효과음과 같은 소리를 더 작게 낸다(핑 -4.5dB, 바람 -8dB, 딸깍 -16dB)
+    for t, kind in (plan or {}).get("cues", []):
+        if kind == "ping_a":
+            add_soft_ping(float(t), 520.0, 780.0, 0.12, 0.095 * 0.6)
+        elif kind == "ping_b":
+            add_soft_ping(float(t), 420.0, 560.0, 0.10, 0.08 * 0.6)
+        elif kind == "whoosh":
+            add_whoosh(float(t), 0.25, 0.105 * 0.4)
+        elif kind == "click":
+            add_switch_click(float(t), 0.055, 0.22 * 0.16)
+
+    def write(path, left, right):
+        with wave.open(str(path), "wb") as wf:
+            wf.setnchannels(2)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            frames = bytearray(n * 4)
+            pack_into = struct.pack_into
+            tanh = math.tanh
+            for i in range(n):
+                vl = tanh(left[i] * 1.12) * 0.90
+                vr = tanh(right[i] * 1.12) * 0.90
+                il = max(-32767, min(32767, int(vl * 32767)))
+                ir = max(-32767, min(32767, int(vr * 32767)))
+                pack_into("<hh", frames, i * 4, il, ir)
+            wf.writeframes(frames)
+
+    if sfx_wav:
+        write(out_wav, bgm_l, bgm_r)
+        write(sfx_wav, sfx_l, sfx_r)
+    else:
+        write(out_wav, [a + b for a, b in zip(bgm_l, sfx_l)], [a + b for a, b in zip(bgm_r, sfx_r)])
 
     return mood
 
@@ -440,6 +472,14 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True)
     ap.add_argument("--pillar", default="")
     ap.add_argument("--no-bgm", action="store_true")
+    ap.add_argument("--plan")
+    ap.add_argument("--sfx")
     a = ap.parse_args()
-    synthesize_editorial_sfx(Path(a.out), pillar=a.pillar, include_bgm=not a.no_bgm)
+    synthesize_editorial_sfx(
+        Path(a.out),
+        pillar=a.pillar,
+        include_bgm=not a.no_bgm,
+        plan=json.load(io.open(a.plan, encoding="utf8")) if a.plan else None,
+        sfx_wav=Path(a.sfx) if a.sfx else None,
+    )
     print(_resolve_bgm_mood(a.pillar))

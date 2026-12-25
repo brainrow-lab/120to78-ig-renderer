@@ -20,5 +20,18 @@ const STORY = {
   slide3: { chart: 'my_weight', headline_line1: '그래서 처음 6개월은', headline_line2: '운동을 안 했어요.', safe_zone_label: '제 기록이에요. 사람마다 달라요.' },
   slide4: { headline_line1: '98kg부터는', headline_line2: '근력을 붙였어요.', row_core: { right_title: '주 3~4회 50분,', right_sub: '하루 8천~1만 보를 채웠어요.' }, row_goal: { right_title: '지금은 5년째 78~80kg이에요.' }, stop_rule: '다리 저림이나 관절 통증이 있다면 진료가 먼저예요.' },
 };
+// 나레이션 보기(목 글에 맞춘 것): 장면마다 한 줄과, 말하는 낱말에 맞춰 나오는 보충 표시
+const TALK = {
+  lines: ['목이 뻐근하다면 목만 주무르지 마세요. 원인이 등일 수 있어요.', '오래 앉아 있으면 등 가운데가 먼저 굳어요. 목은 그 몫까지 버텨요.', '등이 굳어서 안 움직이면 목이 대신 꺾여요. 그러면 목 한 곳에 무리가 몰려요.', '그래서 목만 풀지 말고 가슴을 열어서 등부터 풀어 주세요. 저리면 바로 멈추세요.', '목이 뻐근한 동료에게 이 영상을 보내 주세요.'],
+  marks: [
+    { scene: 1, at: '목만', kind: 'tag', on: 'ache', text: '아픈 곳' }, { scene: 1, at: '주무르지', kind: 'pulse', on: 'ache' }, { scene: 1, at: '원인이', kind: 'tag', on: 'cause', text: '원인은 여기' }, { scene: 1, at: '원인이', kind: 'pulse', on: 'cause' },
+    { scene: 2, at: '등', kind: 'name', text: '등 가운데', sub: '먼저 굳어요', sub_at: '먼저' }, { scene: 2, at: '목은', kind: 'name', text: '목', sub: '그 몫까지 버텨요', sub_at: '버텨요' },
+    { scene: 3, at: '굳어서', kind: 'tag', on: 'stiff', text: '굳은 등' }, { scene: 3, at: '목이', kind: 'flow' }, { scene: 3, at: '목', kind: 'pulse', on: 'hot' }, { scene: 3, at: '무리가', kind: 'tag', on: 'hot', text: '무리 집중' },
+    { scene: 4, at: '가슴을', kind: 'lift' }, { scene: 4, at: '가슴을', kind: 'mark', text: '새 습관 둘' }, { scene: 4, at: '등부터', kind: 'pulse', on: 'spine' }, { scene: 4, at: '저리면', kind: 'mark', text: '저리면 바로 멈추세요.' },
+    { scene: 5, at: '보내', kind: 'pulse', on: 'plane' },
+  ],
+};
+// 목소리 대신 낱말이 나오는 때만 지어낸다(낱말마다 sec초). 시험은 인터넷으로 목소리를 받아 오지 않는다
+const said = (lines, sec = .4) => lines.map((l) => (l ? { words: l.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean).map((w, i) => ({ w, t: .05 + i * sec, d: sec * .9 })) } : null));
 const post = (base, change = {}) => merge(base, change);
-module.exports = { NECK, BACK, DIET, STORY, post };
+module.exports = { NECK, BACK, DIET, STORY, TALK, said, post };

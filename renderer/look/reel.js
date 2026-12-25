@@ -1,9 +1,9 @@
 // 릴스(1080×1920, 18초). 카드와 같은 그림·글꼴·색을 쓴다. 글은 인스타 단추에 가리지 않는 자리(가로 64~934, 세로 268~1484)에만 둔다
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, glow, photo, link, trace, lines, down, graph, left } = require('./card.js'), story = require('./weight.js');
+const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, glow, photo, link, trace, lines, down, graph, left } = require('./card.js'), story = require('./weight.js'), { ready } = require('./narrate.js');
 const SEC = 18, FPS = 30, W = 1080, H = 1920;
 
-function reel(d) {
+function reel(d, narr) {
   const [s1, s2, s3, s4] = [1, 2, 3, 4].map((i) => d['slide' + i] || {}), own = story.isStory(d), { zone, cause, photos } = own ? { zone: 'photo', cause: false, photos: story.PHOTOS } : pick(d), Z = SCENE[zone], R = Z && Z.reel, row = (k) => s4[k] || {};
   const lit = (o) => ({ ...o, tint: (o.tint || []).filter(([c]) => cause || c !== 'cause') }), marks = !Z && photoOf(photos.cover).marks;
 
@@ -23,8 +23,8 @@ function reel(d) {
 <div class="txt" data-box="244" style="bottom:514px;transform-origin:0 100%;${Z ? 'right:420px' : ''}"><p class="punch serif">${esc(d.reel_b3_punch || s3.body_line2 || s3.body_line1)}</p></div><div class="who safe">${esc(s3.safe_zone_label)}</div>`;
 
   // 4 바꾸기
-  const w4 = Z ? 580 : 866;
-  const p4 = `${Z ? plate('cage', { ...Z.half, ...R.half }).html : ''}<div class="txt" style="top:300px">${lines('h2', s4.headline_line1, s4.headline_line2, { px: 96, min: 62, max: 866 })}</div>
+  const w4 = Z ? 580 : 866, hf = Z && plate('cage', { ...Z.half, ...R.half });
+  const p4 = `${Z ? hf.html : ''}<div class="txt" style="top:300px">${lines('h2', s4.headline_line1, s4.headline_line2, { px: 96, min: 62, max: 866 })}</div>
 <div class="txt switch" data-box="670" style="top:610px;width:${w4}px;right:auto;transform-origin:0 0"><span class="old" data-fit="${w4 - 12},38" style="font-size:52px">${esc(row('row_stop').left_title)}<i></i><i></i></span><p class="new serif" data-lines="${Z ? 3 : 2},60">${esc(row('row_core').right_title)}</p><p class="sub" data-lines="2,38">${esc(row('row_core').right_sub)}</p><p class="goal serif" data-lines="2,48">${esc(row('row_goal').right_title)}</p></div>
 ${T(s4.stop_rule) ? `<div class="txt stop" style="bottom:446px"><p data-lines="2,36">${esc(s4.stop_rule)}</p></div>` : ''}`;
 
@@ -44,18 +44,28 @@ ${T(s4.stop_rule) ? `<div class="txt stop" style="bottom:446px"><p data-lines="2
 .dark p.cta{font-size:104px;line-height:1.28;font-weight:600;color:${C.ivory};text-wrap:balance}.me{margin-top:14px;font-weight:700;font-size:54px;letter-spacing:-.02em}
 #scan{position:absolute;left:0;right:0;top:0;height:10px;opacity:0;background:${C.accent};box-shadow:0 0 26px 8px ${C.lit},0 0 130px 46px ${C.lit}66}${own ? story.style : ''}`;
   const setup = JSON.stringify({ kind: 'reel', zone, cause, trace: Boolean(Z ? cause : marks), story: own, sec: SEC }), [m2, m3, m4] = own ? story.scenes(d) : [p2, p3, p4];
-  const html = `<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=${W}, height=${H}"><style>${css}${css2}</style></head><body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${SEC}" data-fps="${FPS}" data-width="${W}" data-height="${H}">
+  // 나레이션(narr: narrate.js가 만든 시간표와 표시)이 있으면 보충 표시의 모양과 자리를 싣는다. 그리는 일은 marks.js가 브라우저 안에서 한다. 뼈 그림 위의 자리는 여기서 화면 자리로 바꿔 준다
+  const at = (o, p) => (Z && Z[p] ? (Array.isArray(Z[p][0]) ? Z[p].map((x) => o.at(...x)) : o.at(...Z[p])) : null), talk = narr && { ...narr, story: own, spots: { stiff: at(sd, 'stiff'), rise: at(sd, 'rise'), lift: at(hf, 'lift'), spine: at(hf, 'spine'), plane: b } };
+  const css3 = narr ? `.dark{--p:${C.pain};--a:${C.accent};--g:${C.ground};--hl:${C.lit}2E;--hp:${C.pain}2B}.paper{--p:${C.paperPain};--a:${C.paperAccent};--g:${C.paper};--hl:${C.paperLit}2E;--hp:${C.paperPain}2B}#root{--m:${C.between}}
+.xp{color:var(--p)}.xa{color:var(--a)}.paper circle.xa{color:${C.paperLit}}.xb{position:absolute;inset:0}svg.xm{position:absolute;left:0;top:0;overflow:visible}
+.xn{position:absolute;transform:translateY(-50%);white-space:nowrap;font-size:42px;line-height:1;letter-spacing:-.01em}.xn b{display:block;font-weight:700;padding:11px 16px 12px;border-radius:10px;background:${C.ground}D9;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 34%,transparent);opacity:0}
+.xv{position:absolute;left:0;top:0;width:${W}px;height:1120px;background:${C.ground};opacity:0}.xl{position:absolute;left:172px;z-index:1}.xl span{display:block;white-space:nowrap;clip-path:inset(-12% 100% -12% 0%)}
+.xl .nm{font-family:"Noto Serif KR","Noto Serif CJK KR",serif;font-weight:600;letter-spacing:-.05em;font-size:92px;line-height:1.2;color:${C.ivory}}.xl .sb{margin-top:2px;font-size:46px;line-height:1.4;color:${C.soft}}
+.xh{position:absolute;z-index:-1;border-radius:4px;transform-origin:0 50%;transform:scaleX(0);background:var(--hl)}.stop .xh{background:var(--hp)}` : '';
+  const html = `<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=${W}, height=${H}"><style>${css}${css2}${css3}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="${narr ? narr.total : SEC}" data-fps="${FPS}" data-width="${W}" data-height="${H}">
 ${[p1, m2, m3, m4, p5].map((h, i) => `<section id="p${i + 1}" class="page ${i === 3 ? 'paper' : 'dark'}">${h}</section>`).join('\n')}
 <div id="scan"></div></div>
 <script src="${file('assets', 'gsap.min.js')}"></script><script>${fs.readFileSync(path.join(__dirname, 'page.js'), 'utf8')}
-start(${setup});</script></body></html>`;
-  return { html, sec: SEC };
+start(${setup});</script>${talk ? `<script>${fs.readFileSync(path.join(__dirname, 'marks.js'), 'utf8')}
+narrate(${JSON.stringify(talk).replace(/</g, '\\u003c')});</script>` : ''}</body></html>`;
+  return { html, sec: narr ? narr.total : SEC };
 }
 
-function reelManifest(d, base, { mb, notes, mood = '', lost = false }) {
+// 나레이션이 붙은 릴스는 늘어난 길이(sec)와 AI 목소리라는 것(ai_voice)을 적는다. 올리는 쪽은 ai_voice를 보고 인스타의 'AI 정보' 표시를 켜야 한다
+function reelManifest(d, base, { mb, notes, mood = '', lost = false, sec = SEC, voice = false }) {
   const b = base.replace(/\/+$/, '');
-  return { job_id: T(d.job_id), status: 'ok', mode: 'reel', template_version: 'xray_v1', scene: pick(d).zone, duration_sec: SEC, fps: FPS, slide2_mode: lost ? 'other_photo' : 'photo', bgm_mood: mood, video_url: `${b}/reel.mp4`, cover_url: `${b}/reel_cover.jpg`, media_urls: [`${b}/reel.mp4`], media_types: ['VIDEO'], file_size_mb: mb, notes: [...(story.isStory(d) ? [] : left(d)), ...notes], rendered_at: new Date().toISOString() };
+  return { job_id: T(d.job_id), status: 'ok', mode: 'reel', template_version: 'xray_v1', scene: pick(d).zone, duration_sec: sec, fps: FPS, slide2_mode: lost ? 'other_photo' : 'photo', bgm_mood: mood, ...(voice ? { ai_voice: true } : {}), video_url: `${b}/reel.mp4`, cover_url: `${b}/reel_cover.jpg`, media_urls: [`${b}/reel.mp4`], media_types: ['VIDEO'], file_size_mb: mb, notes: [...(story.isStory(d) ? [] : left(d)), ...notes], rendered_at: new Date().toISOString() };
 }
 
 // 소리는 renderer/sound.py가 만든다(예전 릴스와 같은 음악과 효과음)
@@ -64,19 +74,24 @@ const sound = (out, d) => new Promise((ok, fail) => {
   let mood = ''; p.stdout.on('data', (x) => { mood += x; }); p.on('error', fail); p.on('close', (c) => (c ? fail(new Error('소리를 못 만들었어요: ' + c)) : ok(mood.trim())));
 });
 
-async function drawReel(browser, d, dir, base, { jobs = 1, stills = false, lost = false } = {}) {
-  const { encoder, open } = require('./render.js'), html = path.join(dir, '..', path.basename(dir) + '-reel.html'), wav = path.join(dir, '..', path.basename(dir) + '.wav'); fs.writeFileSync(html, reel(d).html);
-  const wait = stills ? null : sound(wav, d), tabs = await Promise.all(Array.from({ length: stills ? 1 : jobs }, () => open(browser, pathToFileURL(html).href, W, H))), notes = tabs[0].notes;
+async function drawReel(browser, d, dir, base, { jobs = 1, stills = false, lost = false, speak } = {}) {
+  const { encoder, open } = require('./render.js'), html = path.join(dir, '..', path.basename(dir) + '-reel.html'), wav = path.join(dir, '..', path.basename(dir) + '.wav');
+  // 나레이션(d.narration)이 있으면 소리부터 만든다. 말 길이를 알아야 화면을 늘릴 수 있다. 소리를 못 만들면 narr가 없고, 나레이션 없는 원래 릴스로 그린다
+  const talk = stills ? null : await ready(d, path.join(dir, '..', path.basename(dir) + '-voice'), wav, { speak, bgm: !no(d.include_bgm) }), narr = talk && talk.narr; fs.writeFileSync(html, reel(d, narr).html);
+  const wait = stills ? null : narr ? talk.mood : sound(wav, d), tabs = await Promise.all(Array.from({ length: stills ? 1 : jobs }, () => open(browser, pathToFileURL(html).href, W, H))), notes = [...tabs[0].notes, ...(talk ? talk.notes : [])];
   const snap = async (t, f) => { await tabs[0].p.evaluate((t) => seek(t), t); await tabs[0].p.screenshot({ path: path.join(dir, f), type: 'jpeg', quality: 94 }); };
   await snap(0, 'reel_cover.jpg'); let mb = 0, mood = '';
   if (stills) for (const t of [1.4, 1.96, 3.1, 4.6, 6.1, 7.05, 7.78, 10, 11.9, 13.8, 15.2, 17.2, 17.77]) await snap(t, `t${String(t.toFixed(2)).padStart(5, '0')}.jpg`);
   else {
-    const out = path.join(dir, 'reel.mp4'), N = SEC * FPS, t0 = Date.now(); mood = await wait;
-    const e = encoder(out, wav, ['-crf', '22', '-maxrate', '6500k', '-bufsize', '13000k', '-af', 'highpass=f=32,lowpass=f=11500,volume=6dB,alimiter=limit=0.92:level=disabled', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2']);
+    const out = path.join(dir, 'reel.mp4'), N = Math.round((narr ? narr.total : SEC) * FPS), t0 = Date.now(); mood = await wait;
+    // 보충 표시의 글자가 다른 글자와 겹치거나 인스타 단추에 가리는 때가 있는지 0.2초마다 훑어서 적는다
+    if (narr) { const seen = new Set(); for (let u = 0; u < narr.total; u += .2) for (const x of await tabs[0].p.evaluate((u) => { seek(u); return clash(); }, u)) seen.add(x); notes.push(...seen); }
+    // 나레이션 소리는 narrate.js가 크기까지 맞춰 섞어 둔 것이라 그대로 싣는다
+    const e = encoder(out, wav, ['-crf', '22', '-maxrate', '6500k', '-bufsize', '13000k', ...(narr ? ['-c:a', 'aac', '-b:a', '192k'] : ['-af', 'highpass=f=32,lowpass=f=11500,volume=6dB,alimiter=limit=0.92:level=disabled', '-c:a', 'aac', '-b:a', '128k']), '-ar', '48000', '-ac', '2']);
     // 여러 화면이 나눠 찍고, 순서대로 붙인다
     for (let i = 0; i < N; i += tabs.length) for (const png of await Promise.all(tabs.slice(0, N - i).map(async (o, k) => { await o.p.evaluate((t) => seek(t), (i + k) / FPS); return o.shot(); }))) await e.write(png);
     await e.end(); mb = Math.round(fs.statSync(out).size / 10485.76) / 100; console.log(`[릴스] ${mb}MB ${((Date.now() - t0) / 1000).toFixed(1)}초`);
   }
-  return reelManifest(d, base, { mb, notes, mood, lost });
+  return reelManifest(d, base, { mb, notes, mood, lost, ...(narr ? { sec: Math.round(narr.total * 100) / 100, voice: true } : {}) });
 }
 module.exports = { reel, reelManifest, drawReel };

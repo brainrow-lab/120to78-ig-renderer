@@ -38,3 +38,20 @@ test('릴스 결과 목록은 n8n이 읽는 모양 그대로다', () => {
 test('멈춤 문장이 비면 그 자리의 선도 그리지 않는다', () => {
   assert.doesNotMatch(page(reel(post(N, { slide4: { stop_rule: '' } })).html, 4), /class="txt stop"/); assert.match(page(reel(N).html, 4), /class="txt stop"/);
 });
+
+test('나레이션이 붙은 릴스는 결과 목록에 늘어난 길이와 AI 목소리라는 것을 적는다. 나레이션이 없으면 예전 그대로다', () => {
+  const m = reelManifest(N, 'https://x.test/jobs/R-1/', { mb: 9.2, notes: [], mood: 'clinical_calm', sec: 40.57, voice: true }), plain = reelManifest(N, 'https://x.test/jobs/R-1/', { mb: 6.1, notes: [], mood: 'clinical_calm' });
+  assert.equal(m.duration_sec, 40.57); assert.equal(m.ai_voice, true); assert.equal(plain.duration_sec, 18); assert.ok(!('ai_voice' in plain));
+  assert.deepEqual(Object.keys(m).filter((k) => k !== 'ai_voice'), Object.keys(plain));
+});
+
+test('나레이션 화면도 색은 색 목록에 있는 것만 쓴다. 화면 안에서 도는 표시 코드(marks.js)에는 색도 바깥 주소도 적지 않는다', () => {
+  const ok = new Set(Object.values(C).map((x) => x.toUpperCase())), { plan, cues } = require('../narrate.js'), { TALK, said } = require('./post.js'), v = said(TALK.lines), p = plan(v), narr = { total: p.total, at: p.at, map: p.map, marks: cues(p, v, TALK.marks).marks };
+  for (const d of [N, D, STORY]) { const html = reel(d, narr).html, h = html.replace(/<script[\s\S]*?<\/script>/g, ''); assert.ok(h.length > reel(d).html.replace(/<script[\s\S]*?<\/script>/g, '').length); for (const c of h.match(/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)) assert.ok(ok.has(c.slice(0, 7).toUpperCase()) || /^#(000|FFF)/i.test(c), c); assert.doesNotMatch(h, /undefined|NaN/); assert.match(html, /data-duration="[\d.]+"/); assert.equal(Number(html.match(/data-duration="([\d.]+)"/)[1]), p.total); }
+  const code = require('fs').readFileSync(require('path').join(__dirname, '..', 'marks.js'), 'utf8'); assert.doesNotMatch(code, /#[0-9a-fA-F]{3,8}\b/); assert.doesNotMatch(code, /https?:\/\//);
+});
+
+test('나레이션이 없으면 화면에 표시 코드가 실리지 않는다', () => {
+  for (const d of [N, D, STORY]) { const h = reel(d).html; assert.doesNotMatch(h, /narrate\(/); assert.doesNotMatch(h, /\.xb\{/); assert.equal(reel(d).sec, 18); }
+  assert.match(reel(N, { total: 20, at: [0, 2.92, 6.34, 12.94, 16.34, 20], map: [[0, 0], [20, 18]], marks: [] }).html, /narrate\(/); assert.equal(reel(N, { total: 20, at: [], map: [], marks: [] }).sec, 20);
+});
