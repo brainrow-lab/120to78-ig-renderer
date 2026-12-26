@@ -127,7 +127,7 @@ test('느리게 읽으라는 빠르기(-5%)도 목소리 도구에 그대로 넘
 });
 
 // 작업 서버의 설치 줄(.github/workflows/render-carousel.yml)을 그대로 꺼내, 가짜 pip로 돌려 본다. 작업 서버처럼 bash -e로 돈다
-const ROOT = path.join(__dirname, '../../..'), YML = fs.readFileSync(path.join(ROOT, '.github/workflows/render-carousel.yml'), 'utf8');
+const ROOT = path.join(__dirname, '../../..'), YML = fs.readFileSync(path.join(ROOT, '.github/workflows/render-carousel.yml'), 'utf8').replace(/\r\n/g, '\n'); // 윈도우에서 받으면 줄 끝이 CRLF다
 const noBash = spawnSync('bash', ['-c', 'node -p process.platform'], { encoding: 'utf8' }).stdout?.trim() !== process.platform && 'bash에서 같은 node를 부를 수 없어요';
 const install = (d, rc) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pip-')), slash = (p) => p.replace(/\\/g, '/'), file = slash(path.join(dir, 'payload.json')), log = slash(path.join(dir, 'pip.log'));
   try { const block = YML.match(/^( *)if node -e "[^\n]*narrate\.js[^\n]*"; then\n(?:(?!\1fi\n)[^\n]*\n)*?[^\n]*edge-tts==[^\n]*\n(?:(?!\1fi\n)[^\n]*\n)*?\1fi\n/m);

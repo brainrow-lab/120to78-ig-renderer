@@ -69,7 +69,7 @@ npm test
 - 카드에는 아직 없다. 카드에 이 값을 적으면 무시하고 막대를 그린다
 
 ### 나레이션(AI 목소리)
-시험 가지 `narration-test`에만 있다(2026-12-25). 글에 `narration`을 적으면 장면마다 한 줄씩 AI 목소리가 읽고, 말이 긴 장면은 말이 끝날 때까지 늘어난다. `narration`이 없는 글은 예전과 똑같이 18초로 그린다(글·소리·표지·결과 목록이 한 글자도 안 달라진다).
+2026-12-26부터 본 가지(main)에서 쓴다. 릴스 글(시트 `5_인스타원고`의 `슬라이드_JSON`)에 `narration`을 적으면 장면마다 한 줄씩 AI 목소리가 읽고, 말이 긴 장면은 말이 끝날 때까지 늘어난다. `narration`이 없는 글은 예전과 똑같이 18초로 그린다(글·소리·표지·결과 목록이 한 글자도 안 달라진다).
 
 ```json
 "narration": {
@@ -98,7 +98,7 @@ npm test
 - **자리**: `ache`·`cause`·`hot`은 화면의 고리와 점에서 찾는다. `stiff`·`flow`·`lift`·`spine`은 그림마다 손으로 잡은 자리(`plates.js`)인데 지금은 목 그림에만 있다. 감량 이야기 릴스에는 `name`을 놓지 않는다. 자리가 없는 표시, 나레이션에 없는 낱말, 화면에 없는 글은 빼고 `notes`에 적는다. 이름표는 제 쪽에 자리가 없으면 반대쪽에 선다. 그래도 표시의 글자가 다른 글자와 겹치거나, 같은 줄에서 바짝 붙거나, 단추에 가리는 자리에 닿으면 `notes`에 적힌다(0.2초마다 훑는다). 그럴 때는 그 표시의 글을 줄이거나 뺀다
 - **소리**: 목소리는 -16 LUFS에 맞추고, 배경음은 목소리가 나올 때 비켜서고, 효과음은 제 움직임이 나오는 때로 옮겨 간다. 표시가 나올 때는 작은 핑·바람·딸깍이 난다(`sound.py --plan`). 다 합쳐 -14 LUFS, 가장 큰 순간 -1.5dB
 - **목소리**: `../tts.py`가 edge-tts로 받아 온다(`pip install edge-tts==7.4.2`). 마이크로소프트 엣지의 '소리 내어 읽기'를 빌려 쓰는 비공식 통로라 끊길 수 있다. 못 받으면 나레이션 없이 18초로 그리고 `notes`에 까닭을 적는다. 다른 통로로 바꾸려면 `tts.py`만 같은 모양(`N.mp3`와 낱말의 때 `N.json`)을 내도록 바꾼다
-- **결과 목록**: `duration_sec`가 늘어난 길이가 되고 `ai_voice: true`가 붙는다. AI 목소리가 든 릴스를 올릴 때는 인스타의 AI 표시를 켜야 한다(올리는 요청에 `is_ai_generated=true`. 메타의 2026-12 규정으로는 표시 없이 올린 사실적인 AI 음성이 추천에서 빠질 수 있다). 지금 n8n의 올리는 칸은 이 값을 보내지 않는다. main에 합치기 전에 정할 일이다. 근거: https://transparency.meta.com/enforcement/taking-action/transparency-for-ai-generated-media/ (2026-12-02 고침), https://developers.facebook.com/documentation/instagram-platform/content-publishing (2026-10-20 고침, 'AI Content')
+- **결과 목록**: `duration_sec`가 늘어난 길이가 되고 `ai_voice: true`가 붙는다. AI 목소리가 든 릴스를 올릴 때는 인스타의 AI 표시를 켜야 한다(올리는 요청에 `is_ai_generated=true`. 메타의 2026-12 규정으로는 표시 없이 올린 사실적인 AI 음성이 추천에서 빠질 수 있다). n8n의 올리는 흐름(08)은 시트의 글에 `narration` 줄이 있으면 이 값을 켜서 보낸다(2026-12-26부터). 유튜브에 올리는 흐름(09)도 같은 때에 AI 표시를 켠다. 근거: https://transparency.meta.com/enforcement/taking-action/transparency-for-ai-generated-media/ (2026-12-02 고침), https://developers.facebook.com/documentation/instagram-platform/content-publishing (2026-10-20 고침, 'AI Content')
 - `--stills`는 나레이션을 보지 않는다. 시험은 목소리를 인터넷으로 받지 않는다(낱말의 때를 지어내고 삐 소리로 대신한다)
 
 ## 예전 틀로 되돌리기
