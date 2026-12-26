@@ -1,0 +1,24 @@
+{
+  "job_id": "REEL-2026-006_hjpum",
+  "status": "ok",
+  "mode": "reel",
+  "template_version": "xray_v1",
+  "scene": "photo",
+  "duration_sec": 54.6,
+  "fps": 30,
+  "slide2_mode": "photo",
+  "bgm_mood": "editorial_pulse",
+  "ai_voice": true,
+  "video_url": "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/REEL-2026-006_hjpum/reel.mp4",
+  "cover_url": "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/REEL-2026-006_hjpum/reel_cover.jpg",
+  "media_urls": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/REEL-2026-006_hjpum/reel.mp4"
+  ],
+  "media_types": [
+    "VIDEO"
+  ],
+  "file_size_mb": 7.17,
+  "notes": [],
+  "rendered_at": "2026-12-26T14:02:48.031Z",
+  "elapsed_sec": 184.9
+}
