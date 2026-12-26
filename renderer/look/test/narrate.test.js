@@ -67,6 +67,7 @@ test('표시에 맞는 작은 소리를 고른다: 붉은 표시와 푸른 표�
 
 test('나레이션은 다섯 줄까지만 읽고, 다 비어 있으면 없는 것으로 친다', () => {
   assert.equal(lines({}), null); assert.equal(lines({ narration: { lines: ['', ' '] } }), null); assert.equal(lines({ narration: { lines: '글' } }), null); assert.equal(lines({ narration: null }), null);
+  assert.equal(lines({ narration: 'x' }), null); assert.equal(lines({ narration: [] }), null); assert.equal(lines({ narration: { lines: ['', ' ', '', '', ''] } }), null);
   assert.deepEqual(lines({ narration: { lines: [' 하나 ', '', '셋', null, 5, '여섯'] } }), ['하나', '', '셋', '', '5']); assert.deepEqual(lines({ narration: { lines: ['하나'] } }), ['하나', '', '', '', '']);
 });
 
@@ -123,4 +124,24 @@ test('느리게 읽으라는 빠르기(-5%)도 목소리 도구에 그대로 넘
   // 줄이 다 비어 있으면 tts.py는 인터넷에 나가지 않고 끝난다. 넘겨받은 값을 못 알아들으면 여기서 멈춘다
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'say-'));
   assert.deepEqual(await speak(dir, ['', '', '', '', ''], { voice: 'ko-KR-HyunsuMultilingualNeural', rate: '-5%' }), [null, null, null, null, null]);
+});
+
+// 작업 서버의 설치 줄(.github/workflows/render-carousel.yml)을 그대로 꺼내, 가짜 pip로 돌려 본다. 작업 서버처럼 bash -e로 돈다
+const ROOT = path.join(__dirname, '../../..'), YML = fs.readFileSync(path.join(ROOT, '.github/workflows/render-carousel.yml'), 'utf8');
+const noBash = spawnSync('bash', ['-c', 'node -p process.platform'], { encoding: 'utf8' }).stdout?.trim() !== process.platform && 'bash에서 같은 node를 부를 수 없어요';
+const install = (d, rc) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pip-')), slash = (p) => p.replace(/\\/g, '/'), file = slash(path.join(dir, 'payload.json')), log = slash(path.join(dir, 'pip.log'));
+  try { const block = YML.match(/^( *)if node -e "[^\n]*narrate\.js[^\n]*"; then\n(?:(?!\1fi\n)[^\n]*\n)*?[^\n]*edge-tts==[^\n]*\n(?:(?!\1fi\n)[^\n]*\n)*?\1fi\n/m);
+    assert.ok(block, '설치 줄이 "나레이션 글일 때만"으로 감싸여 있지 않아요'); assert.ok(block[0].includes('/tmp/payload.json'));
+    fs.writeFileSync(file, JSON.stringify(d));
+    const r = spawnSync('bash', ['-eo', 'pipefail', '-c', `pip(){ echo "$*" >> '${log}'; return ${rc}; }\n${block[0].replaceAll('/tmp/payload.json', file)}echo reached`], { cwd: ROOT, encoding: 'utf8' });
+    return { code: r.status, out: r.stdout, pip: fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim() : '' };
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); } };
+
+test('목소리 도구는 나레이션이 적힌 글일 때만 깐다. 카드와 무음 릴스는 깔지 않는다', { skip: noBash }, () => {
+  const narr = install({ narration: { lines: ['말'] } }, 0); assert.equal(narr.pip, 'install --quiet edge-tts==7.4.2'); assert.equal(narr.code, 0); assert.match(narr.out, /reached\n$/); assert.doesNotMatch(narr.out, /::warning::/);
+  for (const d of [{}, { render_mode: 'reel', pillar: '식단' }, { narration: 'x' }, { narration: [] }, { narration: { lines: 'x' } }, { narration: { lines: ['', ' ', '', '', ''] } }]) { const r = install(d, 0); assert.equal(r.pip, '', JSON.stringify(d)); assert.equal(r.code, 0); assert.match(r.out, /reached\n$/); }
+});
+
+test('목소리 도구를 못 깔아도 멈추지 않고 알림만 남긴다(그 릴스는 나레이션 없이 그려진다)', { skip: noBash }, () => {
+  const r = install({ narration: { lines: ['말'] } }, 1); assert.equal(r.pip, 'install --quiet edge-tts==7.4.2'); assert.equal(r.code, 0); assert.match(r.out, /::warning::.*\n/); assert.match(r.out, /reached\n$/);
 });
