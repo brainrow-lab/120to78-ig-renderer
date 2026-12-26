@@ -122,7 +122,10 @@ jobs:
             # AI voice (renderer/tts.py) is installed only for a payload that carries narration - the same rule the renderer uses.
             # Cards and silent reels never depend on it. If the install fails the reel is still rendered, without narration
             if node -e "process.exit(require('./renderer/look/narrate.js').lines(require('/tmp/payload.json')) ? 0 : 1)"; then
+              echo "AI voice tool: installing (this payload carries narration)"
               pip install --quiet edge-tts==7.4.2 || echo "::warning::edge-tts install failed - this reel is rendered without narration"
+            else
+              echo "AI voice tool: not needed (no narration in this payload)"
             fi
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null

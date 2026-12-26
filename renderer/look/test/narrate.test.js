@@ -137,9 +137,9 @@ const install = (d, rc) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), '
     return { code: r.status, out: r.stdout, pip: fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim() : '' };
   } finally { fs.rmSync(dir, { recursive: true, force: true }); } };
 
-test('목소리 도구는 나레이션이 적힌 글일 때만 깐다. 카드와 무음 릴스는 깔지 않는다', { skip: noBash }, () => {
-  const narr = install({ narration: { lines: ['말'] } }, 0); assert.equal(narr.pip, 'install --quiet edge-tts==7.4.2'); assert.equal(narr.code, 0); assert.match(narr.out, /reached\n$/); assert.doesNotMatch(narr.out, /::warning::/);
-  for (const d of [{}, { render_mode: 'reel', pillar: '식단' }, { narration: 'x' }, { narration: [] }, { narration: { lines: 'x' } }, { narration: { lines: ['', ' ', '', '', ''] } }]) { const r = install(d, 0); assert.equal(r.pip, '', JSON.stringify(d)); assert.equal(r.code, 0); assert.match(r.out, /reached\n$/); }
+test('목소리 도구는 나레이션이 적힌 글일 때만 깐다. 카드와 무음 릴스는 깔지 않고, 어느 쪽이었는지 기록에 남긴다', { skip: noBash }, () => {
+  const narr = install({ narration: { lines: ['말'] } }, 0); assert.equal(narr.pip, 'install --quiet edge-tts==7.4.2'); assert.equal(narr.code, 0); assert.match(narr.out, /reached\n$/); assert.doesNotMatch(narr.out, /::warning::/); assert.match(narr.out, /^AI voice tool: installing/m);
+  for (const d of [{}, { render_mode: 'reel', pillar: '식단' }, { narration: 'x' }, { narration: [] }, { narration: { lines: 'x' } }, { narration: { lines: ['', ' ', '', '', ''] } }]) { const r = install(d, 0); assert.equal(r.pip, '', JSON.stringify(d)); assert.equal(r.code, 0); assert.match(r.out, /reached\n$/); assert.match(r.out, /^AI voice tool: not needed/m, JSON.stringify(d)); }
 });
 
 test('목소리 도구를 못 깔아도 멈추지 않고 알림만 남긴다(그 릴스는 나레이션 없이 그려진다)', { skip: noBash }, () => {
