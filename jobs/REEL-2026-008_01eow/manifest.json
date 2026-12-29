@@ -1,0 +1,25 @@
+{
+  "job_id": "REEL-2026-008_01eow",
+  "status": "ok",
+  "mode": "reel",
+  "template_version": "xray_v1",
+  "scene": "back",
+  "duration_sec": 18,
+  "fps": 30,
+  "slide2_mode": "photo",
+  "bgm_mood": "clinical_calm",
+  "video_url": "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/REEL-2026-008_01eow/reel.mp4",
+  "cover_url": "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/REEL-2026-008_01eow/reel_cover.jpg",
+  "media_urls": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/REEL-2026-008_01eow/reel.mp4"
+  ],
+  "media_types": [
+    "VIDEO"
+  ],
+  "file_size_mb": 9.86,
+  "notes": [
+    "글꼴에 없는 글자: ≤"
+  ],
+  "rendered_at": "2026-12-29T01:02:02.056Z",
+  "elapsed_sec": 81.4
+}
