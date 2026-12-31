@@ -21,6 +21,9 @@ function photo(x, { h = 850, box = 800, top = -20, at = 0, light = 1, sat = .6, 
   const { p, left } = place(x, h);
   return `<div class="photo" style="top:${at}px;width:1080px;height:${box}px"><div class="crop${p.sat ? ' warm' : ''}"><img class="shot" src="${p.src}" alt="" style="${p.focus ? `height:${h}px` : `width:1080px;height:${h}px;object-fit:cover`};left:${left}px;top:${top}px;filter:saturate(${p.sat || sat}) brightness(${+(p.dim * light).toFixed(2)}) contrast(1.12)"></div><div class="veil" style="background:${veil}"></div></div>`;
 }
+// 인스타 프로필 화면은 릴스 표지의 위아래를 240px씩 잘라 가운데(3:4)만 보여 준다. 사진의 중요한 것(focus의 세로)이 그 안에 오게 사진을 내리고, 빈 위쪽은 바탕색에서 서서히 밝아지게 한다
+const lower = (x, h) => { const p = photoOf(x); return p.focus && !p.marks ? Math.max(0, Math.min(200, Math.round(560 - p.focus[1] * h / p.h))) : 0; };
+const rise = (y) => (y ? `linear-gradient(${C.ground} ${y}px,${C.ground}f2 ${y + 30}px,${C.ground}cc ${y + 72}px,${C.ground}80 ${y + 122}px,${C.ground}33 ${y + 178}px,${C.ground}00 ${y + 250}px),` : '');
 const down = (from, to, soft = '33') => `linear-gradient(${C.ground}${soft},${C.ground}00 30%,${C.ground}00 ${from}%,${C.ground} ${to}%)`;
 
 const ring = (cls, [x, y], r, c, o) => `<g class="${cls}"><circle class="wave" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3" opacity="0"/><circle cx="${x}" cy="${y}" r="${r}" fill="${C.ground}" fill-opacity="${o}" stroke="${c}" stroke-width="3.5"/>${o ? `<circle cx="${x}" cy="${y}" r="12" fill="${c}"/>` : ''}</g>`;
@@ -100,4 +103,4 @@ ${pages.map((p) => `<section id="p${p.n}" class="clip page ${p.tone}" data-start
 start(${setup});</script></body></html>`;
   return { html, sec: SEC, pages: pages.map(({ n, moves }) => ({ n, moves })) };
 }
-module.exports = { card, left, esc, no, habit, glow, photo, link, trace, lines, down, graph };
+module.exports = { card, left, esc, no, habit, glow, photo, link, trace, lines, down, lower, rise, graph };

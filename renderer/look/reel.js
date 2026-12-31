@@ -1,15 +1,15 @@
 // 릴스(1080×1920, 18초). 카드와 같은 그림·글꼴·색을 쓴다. 글은 인스타 단추에 가리지 않는 자리(가로 64~934, 세로 268~1484)에만 둔다
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, isStory, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, habit, glow, photo, link, trace, lines, down, graph, left } = require('./card.js'), story = require('./weight.js'), { ready } = require('./narrate.js'), { shown } = require('./memory.js');
+const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, isStory, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, habit, glow, photo, link, trace, lines, down, lower, rise, graph, left } = require('./card.js'), story = require('./weight.js'), { ready } = require('./narrate.js'), { shown } = require('./memory.js');
 const SEC = 18, FPS = 30, W = 1080, H = 1920;
 
 function reel(d, narr) {
   const [s1, s2, s3, s4] = [1, 2, 3, 4].map((i) => d['slide' + i] || {}), own = isStory(d), { zone, cause, photos } = pick(d), Z = SCENE[zone], R = Z && Z.reel, row = (k) => s4[k] || {};
-  const lit = (o) => ({ ...o, tint: (o.tint || []).filter(([c]) => cause || c !== 'cause') }), marks = photos.cover && photoOf(photos.cover).marks;
+  const lit = (o) => ({ ...o, tint: (o.tint || []).filter(([c]) => cause || c !== 'cause') }), marks = photos.cover && photoOf(photos.cover).marks, dy = photos.cover ? lower(photos.cover, 1080) : 0;
 
   // 1 훅: 0.72초까지 멈춘 완성 그림. 표지 사진으로도 쓴다
   const cv = !photos.cover && plate(Z.cover[0], { ...lit(Z.cover[1]), ...R.cover });
-  const p1 = `${cv ? `<div class="cam" style="transform-origin:${R.cover.to[0]}px ${R.cover.to[1]}px">${glow(R.cover.to[0], R.cover.to[1] + 60, 820, 900)}${cv.html}${trace(cv.at(...Z.ring), cause && cv.at(...Z.dot), Z.bend)}</div>` : `<div class="cam" style="transform-origin:540px 480px">${photo(photos.cover, { h: 1080, box: 1060, top: 0, light: marks ? 1.29 : 1, veil: down(56, 98) })}${marks ? link(photos.cover, 1080, 82) : ''}</div>`}
+  const p1 = `${cv ? `<div class="cam" style="transform-origin:${R.cover.to[0]}px ${R.cover.to[1]}px">${glow(R.cover.to[0], R.cover.to[1] + 60, 820, 900)}${cv.html}${trace(cv.at(...Z.ring), cause && cv.at(...Z.dot), Z.bend)}</div>` : `<div class="cam" style="transform-origin:540px 480px">${photo(photos.cover, { h: 1080, box: 1060, top: dy, light: marks ? 1.29 : 1, veil: rise(dy) + down(56, 98) })}${marks ? link(photos.cover, 1080, 82) : ''}</div>`}
 <div class="txt" style="bottom:520px">${lines('h1', s1.headline_line1, s1.headline_line2, { px: 112, min: 70, max: 866 })}<p data-lines="2,38" style="margin-top:26px">${esc(s1.subcopy_line1)}</p></div><div class="who safe">9년 차 물리치료사 · 트레이너</div>`;
 
   // 2 현장

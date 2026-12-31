@@ -26,6 +26,17 @@ test('2장·5장·7장 사진이 움직여도 사진 끝에 선이 생기지 않
   } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('사진을 내린 릴스 표지는 위쪽 끝에도 선이 생기지 않는다', { skip }, async () => {
+  const { chromium } = require('playwright-core'), b = await chromium.launch({ executablePath: process.env.CHROME_EXECUTABLE_PATH }), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edge-')), found = [];
+  try {
+    const f = path.join(dir, 'a.html'); fs.writeFileSync(f, reel({ ...DIET, render_mode: 'reel', evidence_photo_url: 'https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_running_track.jpg' }).html); const o = await open(b, pathToFileURL(f).href, 1080, 1920);
+    const top = await o.p.evaluate(() => { show(1); for (const e of document.querySelectorAll('#p1>*:not(.cam),#p1 svg')) e.style.visibility = 'hidden'; return parseInt(document.querySelector('#p1 .cam .shot').style.top, 10); }); assert.ok(top > 60, '내리지 않았어요 ' + top);
+    // 위쪽이 밝은 운동장 사진으로 본다. 사진이 시작하는 줄의 앞뒤에서 바로 이웃한 줄끼리 밝기가 튀지 않아야 한다
+    for (const s of [0, 1, 1.8, 2.9]) { await o.p.evaluate((x) => seek(x), s); const r = await rows(o.p, await o.shot(), 0, top + 60); for (let i = 1; i < r.length; i++) if (Math.abs(r[i] - r[i - 1]) > EVEN) found.push(`${s}초 ${i}줄 ${(r[i] - r[i - 1]).toFixed(1)}`); }
+    await o.p.close(); assert.deepEqual(found, []);
+  } finally { await b.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('표지 사진이 움직여도 사진 아래에 선이 생기지 않는다', { skip }, async (t) => {
   const { chromium } = require('playwright-core'), b = await chromium.launch({ executablePath: process.env.CHROME_EXECUTABLE_PATH }), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edge-'));
   try {

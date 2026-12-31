@@ -33,6 +33,22 @@ test('체중계 사진 표지에는 120에서 78로 가는 선을 긋고, 다른
   const s = post(D, { evidence_photo_url: SCALE }); for (const f of [reel, (d) => card({ ...d, render_mode: '' })]) { assert.match(page(f(s).html, 1), /class="line"/); assert.doesNotMatch(page(f(D).html, 1), /class="line"/); }
 });
 
+// 인스타 프로필 화면은 릴스 표지의 위아래를 240px씩 잘라 가운데(3:4)만 보여 준다. 사진을 맨 위부터 그리면 무릎을 짚은 손이 잘려 나간다
+test('릴스 표지는 프로필 화면에서 위아래가 잘려도 사진의 중요한 것이 보인다', () => {
+  const list = require('../../../assets/catalog.json').photos.filter((x) => x.photo_mode === 'scene'), bad = []; let lowered = 0; assert.ok(list.length > 60);
+  for (const x of list) {
+    const h = page(reel(post(DIET, { ...more, evidence_photo_url: x.url })).html, 1), top = Number(h.match(/<img class="shot"[^>]*?;top:(-?\d+)px/)[1]), y = Math.round(top + x.focus[1] * 1080 / x.height), fade = h.includes(`linear-gradient(${C.ground} ${top}px,`);
+    assert.ok(h.includes(x.filename), x.id); if (top) lowered++;
+    if (y < 420 || top < 0 || top > 200 || fade !== top > 0) bad.push(`${x.id} 높이 ${y} 내림 ${top} ${fade ? '' : '막 없음'}`);
+  }
+  assert.deepEqual(bad, []); assert.ok(lowered > 20);
+});
+
+test('카드 표지와 릴스의 다른 장면은 사진을 내리지 않는다', () => {
+  const knee = 'https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_knee_path.jpg', tops = (h) => [...h.matchAll(/<img class="shot"[^>]*?;top:(-?\d+)px/g)].map((m) => Number(m[1]));
+  assert.deepEqual(tops(card(post(DIET, { evidence_photo_url: knee })).html).filter((t) => t > 0), []); const [cover, ...others] = tops(reel(post(DIET, { ...more, evidence_photo_url: knee })).html); assert.ok(cover > 100); assert.deepEqual(others.filter((t) => t > 0), []);
+});
+
 test('릴스 결과 목록은 n8n이 읽는 모양 그대로다', () => {
   const m = reelManifest(N, 'https://x.test/jobs/R-1/', { mb: 6.1, notes: [], mood: 'clinical_calm' });
   assert.equal(m.status, 'ok'); assert.equal(m.mode, 'reel'); assert.equal(m.video_url, 'https://x.test/jobs/R-1/reel.mp4'); assert.equal(m.cover_url, 'https://x.test/jobs/R-1/reel_cover.jpg');
