@@ -1,0 +1,55 @@
+{
+  "job_id": "IG-2026-012_n2",
+  "status": "ok",
+  "template_version": "xray_v1",
+  "scene": "photo",
+  "photos": {
+    "cover": "scene_knee_sleeve",
+    "scene": "scene_leg_press",
+    "say": "scene_chair_stand",
+    "end": "scene_towel_bottle"
+  },
+  "slide1_motion": true,
+  "slide2_mode": "photo",
+  "include_back_cover": true,
+  "slide_count": 7,
+  "media_urls": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/01.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/02.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/03.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/04.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/05.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/06.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/07.mp4"
+  ],
+  "media_types": [
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO"
+  ],
+  "preview_thumbs": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/01_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/02_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/03_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/04_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/05_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/06_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n2/07_thumb.jpg"
+  ],
+  "file_sizes_kb": {
+    "03.mp4": 296.2,
+    "02.mp4": 643.3,
+    "01.mp4": 481.3,
+    "04.mp4": 371.9,
+    "06.mp4": 377.3,
+    "05.mp4": 504.3,
+    "07.mp4": 652.4
+  },
+  "notes": [],
+  "rendered_at": "2026-12-31T06:57:11.776Z",
+  "elapsed_sec": 71.5
+}
