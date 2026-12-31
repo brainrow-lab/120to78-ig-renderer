@@ -14,9 +14,10 @@ const lines = (tag, a, b, { px, min, max = 912, keep = false } = {}) => `<${tag}
 // 사진: 정해 둔 점을 가운데에 놓고 푸른 막을 씌운다. 위아래는 바탕색으로 잠긴다
 // 사진과 푸른빛(crop)은 바탕색 막(veil)보다 2px 먼저 끝낸다. 같은 줄에서 끝나면, 커졌다 작아지는 동안 끝이 막 밖으로 새서 제목 위에 옅은 선이 떨린다
 function place(x, h) { const p = photoOf(x), k = p.focus ? h / p.h : 0, left = p.focus ? Math.round(Math.min(0, Math.max(1080 - p.w * k, 540 - p.focus[0] * k))) : 0; return { p, left, at: ([a, b]) => [Math.round(left + a * k), Math.round(b * k)] }; }
-function photo(x, { h = 850, box = 800, top = -20, at = 0, dim = 0, sat = .6, veil }) {
+// 밝기는 사진마다 정해 둔 값(dim)에 light를 곱한다. 음식처럼 색이 살아야 하는 사진(sat)은 푸른 막도 옅게 씌운다
+function photo(x, { h = 850, box = 800, top = -20, at = 0, light = 1, sat = .6, veil }) {
   const { p, left } = place(x, h);
-  return `<div class="photo" style="top:${at}px;width:1080px;height:${box}px"><div class="crop"><img class="shot" src="${p.src}" alt="" style="${p.focus ? `height:${h}px` : `width:1080px;height:${h}px;object-fit:cover`};left:${left}px;top:${top}px;filter:saturate(${sat}) brightness(${+(p.dim + dim).toFixed(2)}) contrast(1.12)"></div><div class="veil" style="background:${veil}"></div></div>`;
+  return `<div class="photo" style="top:${at}px;width:1080px;height:${box}px"><div class="crop${p.sat ? ' warm' : ''}"><img class="shot" src="${p.src}" alt="" style="${p.focus ? `height:${h}px` : `width:1080px;height:${h}px;object-fit:cover`};left:${left}px;top:${top}px;filter:saturate(${p.sat || sat}) brightness(${+(p.dim * light).toFixed(2)}) contrast(1.12)"></div><div class="veil" style="background:${veil}"></div></div>`;
 }
 const down = (from, to, soft = '33') => `linear-gradient(${C.ground}${soft},${C.ground}00 30%,${C.ground}00 ${from}%,${C.ground} ${to}%)`;
 
@@ -39,17 +40,17 @@ function graph(s, { w, x, y, step, lab, word, h }) {
 const left = (d) => { const n = ((d.slide3 || {}).bars || []).length; return n > 3 ? [`3장: 막대가 ${n}개라 앞의 3개만 그렸어요`] : []; };
 
 function card(d) {
-  const [s1, s2, s3, s4, s5, s6] = [1, 2, 3, 4, 5, 6].map((i) => d['slide' + i] || {}), { zone, cause, ask, photos } = pick(d), Z = SCENE[zone], pages = [], marks = !Z && photoOf(photos.cover).marks;
+  const [s1, s2, s3, s4, s5, s6] = [1, 2, 3, 4, 5, 6].map((i) => d['slide' + i] || {}), { zone, cause, ask, photos } = pick(d), Z = SCENE[zone], pages = [], marks = photos.cover && photoOf(photos.cover).marks;
   const lit = (o) => ({ ...o, tint: (o.tint || []).filter(([c]) => cause || c !== 'cause') });
   const add = (tone, moves, html) => pages.push({ n: pages.length + 1, tone, moves, html });
 
-  // 1 표지
-  const cv = Z && plate(Z.cover[0], { ...lit(Z.cover[1]), fade: 'linear-gradient(#000 0 640px,transparent 830px)' });
-  add('dark', !no(d.slide1_motion), `${Z ? `<div class="cam" style="transform-origin:${Z.cover[1].to[0]}px ${Z.cover[1].to[1]}px">${glow(...Z.glow)}${cv.html}${trace(cv.at(...Z.ring), cause && cv.at(...Z.dot), Z.bend)}</div>` : `<div class="cam">${photo(photos.cover, { h: 880, box: 850, top: 0, veil: down(50, 97) })}${marks ? link(photos.cover, 880, 66) : ''}</div>`}
+  // 1 표지. 목·허리 글은 뼈 그림이고, 뼈 그림 표지가 쉬는 동안(photos.cover가 있으면)은 사진이다
+  const cv = !photos.cover && plate(Z.cover[0], { ...lit(Z.cover[1]), fade: 'linear-gradient(#000 0 640px,transparent 830px)' });
+  add('dark', !no(d.slide1_motion), `${cv ? `<div class="cam" style="transform-origin:${Z.cover[1].to[0]}px ${Z.cover[1].to[1]}px">${glow(...Z.glow)}${cv.html}${trace(cv.at(...Z.ring), cause && cv.at(...Z.dot), Z.bend)}</div>` : `<div class="cam">${photo(photos.cover, { h: 880, box: 850, top: 0, veil: down(50, 97) })}${marks ? link(photos.cover, 880, 66) : ''}</div>`}
 <div class="txt" style="bottom:164px">${lines('h1', s1.headline_line1, s1.headline_line2, { px: 120, min: 74, max: 920 })}<p data-lines="2,34" style="margin-top:26px">${esc(s1.subcopy_line1)}</p></div>${foot('@120to78_fit', '9년 차 물리치료사 · 트레이너')}`);
 
   // 2 현장 이야기
-  add('dark', true, `${photo(photos.scene, { dim: .06, veil: down(45, 96) })}
+  add('dark', true, `${photo(photos.scene, { light: 1.08, veil: down(45, 96) })}
 <div class="txt" style="top:742px">${lines('h2', s2.headline_line1, s2.headline_line2 || `${T(s2.headline_accent)}${s2.headline_line2_tail || ''}`, { px: 88, min: 60 })}<p data-lines="3,34" style="margin-top:30px;max-width:860px">${esc(s2.body_line1 || s2.body_summary)}</p></div>${foot('@120to78_fit')}`);
 
   // 3 그래프
@@ -74,7 +75,7 @@ function card(d) {
   add('paper', true, `<div class="txt" style="top:112px">${lines('h2', s6.question_line1, s6.question_line2, { px: 88, min: 60, keep: true })}</div>${answer}<div class="txt" style="top:1140px"><p data-lines="1,34">${esc(sentence(s6.reply_hint) || '댓글에 1 또는 2만 남겨주세요.')}</p></div>${foot('@120to78_fit')}`);
 
   // 7 마무리
-  if (!no(d.include_back_cover)) add('dark', true, `${photo(photos.end, { h: 830, top: 0, dim: -.1, sat: .45, veil: down(40, 96, '44') })}
+  if (!no(d.include_back_cover)) add('dark', true, `${photo(photos.end, { h: 830, top: 0, light: .87, sat: .45, veil: down(40, 96, '44') })}
 <div class="txt" style="top:700px"><h2 style="font-size:88px"><span>살만 빼는 운동 말고,</span><span class="key l2">몸이 오래 버티는 기준.</span></h2><div class="me">@120to78_fit</div><p style="margin-top:10px">9년 차 물리치료사 · 트레이너가 기록하는<br>관절·운동·식단 기준</p></div>${foot(esc(saveLine(s6.save_note)))}`);
 
   const own = `#root{width:1080px;height:1350px}h1{line-height:1.25}h2{line-height:1.3}p{font-size:42px;line-height:1.52}
@@ -85,7 +86,7 @@ function card(d) {
 .opt{position:absolute;top:948px;width:440px;display:flex;align-items:baseline;gap:18px;font-size:42px;font-weight:700}.opt b{font-weight:700;font-size:84px;line-height:1}.opt span{text-wrap:balance}
 .choice{position:absolute;left:84px;right:84px;height:290px;border-top:2px solid ${C.ink}2e;padding-top:34px;display:flex;gap:44px}.run{position:absolute;left:0;right:0;top:-3px;height:4px;border-radius:2px;transform-origin:0 50%;opacity:0}.choice b{width:118px;transform-origin:44% 62%;font-weight:700;font-size:210px;line-height:.98}.choice div{padding-top:20px}.big{display:block;white-space:nowrap;font-weight:700;line-height:1.3}.choice p{margin-top:10px;font-size:40px}
 .me{margin-top:46px;font-weight:700;font-size:60px;letter-spacing:-.02em}`;
-  const setup = JSON.stringify({ kind: 'card', zone, ask, cause, trace: Boolean(Z ? cause : marks), sec: SEC, count: pages.length });
+  const setup = JSON.stringify({ kind: 'card', zone, ask, cause, trace: Boolean(cv ? cause : marks), sec: SEC, count: pages.length });
   const html = `<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1350"><style>${css}${own}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${pages.length * SEC}" data-fps="30" data-width="1080" data-height="1350">
 ${pages.map((p) => `<section id="p${p.n}" class="clip page ${p.tone}" data-start="${(p.n - 1) * SEC}" data-duration="${SEC}" data-track-index="0">${p.html}</section>`).join('\n')}

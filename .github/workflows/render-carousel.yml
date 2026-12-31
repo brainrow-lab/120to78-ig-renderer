@@ -131,6 +131,14 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
           fi
 
+      # Which photos the last posts used (photos.json on gh-pages). Read through the API: the pages address can be minutes old. Without it the post is still drawn
+      - name: Read which photos the last posts used
+        if: steps.prep.outputs.render_mode != 'keyframes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/photos.json?ref=gh-pages" -H "Accept: application/vnd.github.raw" > /tmp/photos.json || echo "::warning::photos.json not readable - photos are chosen without knowing the last posts"
+
       - name: Render the cards or the reel (renderer/look), or the viral keyframes sheet
         run: |
           if [ "${{ steps.prep.outputs.render_mode }}" = "keyframes" ]; then
@@ -143,6 +151,7 @@ jobs:
               --payload /tmp/payload.json \
               --out-dir /tmp/rendered_job \
               --base-url "${{ steps.prep.outputs.base_url }}" \
+              --used /tmp/photos.json \
               --jobs 3
           fi
 
@@ -178,6 +187,9 @@ jobs:
           mkdir -p "$WORK/jobs/${{ steps.prep.outputs.job_id }}"
           rm -rf "$WORK/jobs/${{ steps.prep.outputs.job_id }}"/*
           cp -r /tmp/rendered_job/* "$WORK/jobs/${{ steps.prep.outputs.job_id }}/"
+
+          # Remember which photos this post used, so that the next posts pick others
+          node renderer/look/memory.js "$WORK" /tmp/rendered_job/manifest.json || echo "::warning::photos.json not updated"
 
           # Auto-prune jobs older than 60 days to keep gh-pages lean forever (assets/ is NEVER pruned)
           node renderer/look/prune.js "$WORK" "${{ steps.prep.outputs.job_id }}" || true

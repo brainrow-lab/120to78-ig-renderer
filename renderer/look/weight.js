@@ -1,11 +1,9 @@
 // 본인 감량 이야기 릴스의 그래프 장면(2~4). 글의 slide3.chart가 'my_weight'일 때만 쓴다
 // 그래프의 숫자는 아래 기록에서만 나온다. 글에 적힌 막대나 숫자는 받지 않는다(지어낸 숫자가 그래프에 들어가지 않게)
-const C = require('./tokens.js'), { T } = require('./pick.js'), { esc, glow, photo, lines, down } = require('./card.js');
+const C = require('./tokens.js'), { esc, glow, photo, lines, down } = require('./card.js');
 
 // 본인 기록: [몇 달째, 몸무게]. 세 점만 알기 때문에 사이는 곧은 선으로 잇는다. crash는 그 전에 굶고 뛰었던 때
 const RECORD = { points: [[0, 120], [6, 98], [24, 78]], spans: ['6개월', '1년 6개월'], crash: { time: '두 달', down: 12, up: 18 } };
-const PHOTOS = { cover: 'real_scale_120to78', scene: 'scene_treadmill_incline', end: 'scene_barbell_rack' };
-const isStory = (d) => T(((d || {}).slide3 || {}).chart) === 'my_weight';
 
 // 화면 자리. 셋째와 넷째 장면이 같은 자리를 써서, 장면이 바뀌어도 선이 이어져 보인다
 const AT = RECORD.points.map(([m, kg]) => [Math.round(108 + m * 32.2), Math.round(664 + (120 - kg) * 9.8)]), BASE = AT[2][1] + 58;
@@ -36,14 +34,15 @@ function chart(step, dark) {
 <g class="run" data-from="${from[0] - to[0]},${from[1] - to[1]}">${wave(to, 40, hi)}${ring(to, 40, hi, bg)}</g>${say(...q, `${kg[step]}kg`, 78, ink, { more: count })}`);
 }
 
-function scenes(d) {
+// back: 둘째 장면의 사진. 위에 선과 숫자를 얹으니 어둡게 깐다
+function scenes(d, back) {
   const [s2, s3, s4] = [2, 3, 4].map((i) => d['slide' + i] || {}), core = s4.row_core || {}, head = (s) => `<div class="txt" style="top:300px">${lines('h2', s.headline_line1, s.headline_line2, { px: 96, min: 62, max: 866 })}</div>`, act = (html) => `<div class="txt" style="top:${BASE + 82}px"><p class="do" data-lines="2,38">${html}</p></div>`;
   return [
-    `${photo(PHOTOS.scene, { h: 1160, box: 1120, dim: -.22, veil: down(52, 97) })}${crash()}
+    `${photo(back, { h: 1160, box: 1120, light: .73, veil: down(52, 97) })}${crash()}
 <div class="txt" style="bottom:470px">${lines('h2', s2.headline_line1, s2.headline_line2, { px: 100, min: 64, max: 866 })}<p class="point" data-lines="2,38" style="margin-top:34px">${esc(s2.key_point)}</p></div>`,
     `${glow(...AT[1], 760, 820)}${head(s3)}${chart(1, true)}${act(esc(d.reel_b3_punch || s3.body_line2 || s3.body_line1))}<div class="who safe">${esc(s3.safe_zone_label) || '제 기록이에요. 사람마다 달라요.'}</div>`,
     `${head(s4)}${chart(2, false)}${act([core.right_title, core.right_sub].map(esc).filter(Boolean).join('<br>'))}<div class="txt tell" style="bottom:446px"><p data-lines="1,32,2">${esc(s4.stop_rule)}</p></div>`,
   ];
 }
 const style = `.crash text,.chart text{letter-spacing:-.02em}p.do{font-size:54px;line-height:1.42;font-weight:700;text-wrap:balance}.dark p.do{color:${C.ivory}}.paper p.do{color:${C.ink}}.paper .tell p{font-size:36px;color:${C.paperPainText}}`;
-module.exports = { isStory, scenes, style, RECORD, PHOTOS, AT, CRASH };
+module.exports = { scenes, style, RECORD, AT, CRASH };

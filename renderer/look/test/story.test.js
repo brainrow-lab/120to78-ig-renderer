@@ -1,6 +1,6 @@
 // 본인 감량 이야기 릴스: 체중 그래프 장면
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), os = require('os'), path = require('path'), { pathToFileURL } = require('url');
-const { DIET, STORY, post } = require('./post.js'), { reel } = require('../reel.js'), { isStory, RECORD, AT, CRASH } = require('../weight.js');
+const { DIET, STORY, post } = require('./post.js'), { reel } = require('../reel.js'), { RECORD, AT, CRASH } = require('../weight.js'), { isStory } = require('../pick.js');
 const page = (d, n) => reel(d).html.split('<section id="p' + n + '"')[1].split('</section>')[0], text = (h) => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const SCALE = 'https://brainrow-lab.github.io/120to78-ig-renderer/assets/real_scale_120to78.jpg';
 

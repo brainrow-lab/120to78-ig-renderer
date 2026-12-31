@@ -26,7 +26,7 @@ test('색은 색 목록에 있는 것만, 그림과 글꼴은 저장소 안의 �
 });
 
 test('체중계 사진 표지에는 120에서 78로 가는 선을 긋고, 다른 사진 표지에는 긋지 않는다', () => {
-  const s = post(D, { evidence_photo_url: SCALE }); for (const f of [reel, card]) { assert.match(page(f(s).html, 1), /class="line"/); assert.doesNotMatch(page(f(D).html, 1), /class="line"/); }
+  const s = post(D, { evidence_photo_url: SCALE }); for (const f of [reel, (d) => card({ ...d, render_mode: '' })]) { assert.match(page(f(s).html, 1), /class="line"/); assert.doesNotMatch(page(f(D).html, 1), /class="line"/); }
 });
 
 test('릴스 결과 목록은 n8n이 읽는 모양 그대로다', () => {

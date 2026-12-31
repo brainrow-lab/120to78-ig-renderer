@@ -1,19 +1,19 @@
 // 릴스(1080×1920, 18초). 카드와 같은 그림·글꼴·색을 쓴다. 글은 인스타 단추에 가리지 않는 자리(가로 64~934, 세로 268~1484)에만 둔다
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, glow, photo, link, trace, lines, down, graph, left } = require('./card.js'), story = require('./weight.js'), { ready } = require('./narrate.js');
+const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, isStory, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, glow, photo, link, trace, lines, down, graph, left } = require('./card.js'), story = require('./weight.js'), { ready } = require('./narrate.js'), { shown } = require('./memory.js');
 const SEC = 18, FPS = 30, W = 1080, H = 1920;
 
 function reel(d, narr) {
-  const [s1, s2, s3, s4] = [1, 2, 3, 4].map((i) => d['slide' + i] || {}), own = story.isStory(d), { zone, cause, photos } = own ? { zone: 'photo', cause: false, photos: story.PHOTOS } : pick(d), Z = SCENE[zone], R = Z && Z.reel, row = (k) => s4[k] || {};
-  const lit = (o) => ({ ...o, tint: (o.tint || []).filter(([c]) => cause || c !== 'cause') }), marks = !Z && photoOf(photos.cover).marks;
+  const [s1, s2, s3, s4] = [1, 2, 3, 4].map((i) => d['slide' + i] || {}), own = isStory(d), { zone, cause, photos } = pick(d), Z = SCENE[zone], R = Z && Z.reel, row = (k) => s4[k] || {};
+  const lit = (o) => ({ ...o, tint: (o.tint || []).filter(([c]) => cause || c !== 'cause') }), marks = photos.cover && photoOf(photos.cover).marks;
 
   // 1 훅: 0.72초까지 멈춘 완성 그림. 표지 사진으로도 쓴다
-  const cv = Z && plate(Z.cover[0], { ...lit(Z.cover[1]), ...R.cover });
-  const p1 = `${Z ? `<div class="cam" style="transform-origin:${R.cover.to[0]}px ${R.cover.to[1]}px">${glow(R.cover.to[0], R.cover.to[1] + 60, 820, 900)}${cv.html}${trace(cv.at(...Z.ring), cause && cv.at(...Z.dot), Z.bend)}</div>` : `<div class="cam" style="transform-origin:540px 480px">${photo(photos.cover, { h: 1080, box: 1060, top: 0, dim: marks ? .35 : 0, veil: down(56, 98) })}${marks ? link(photos.cover, 1080, 82) : ''}</div>`}
+  const cv = !photos.cover && plate(Z.cover[0], { ...lit(Z.cover[1]), ...R.cover });
+  const p1 = `${cv ? `<div class="cam" style="transform-origin:${R.cover.to[0]}px ${R.cover.to[1]}px">${glow(R.cover.to[0], R.cover.to[1] + 60, 820, 900)}${cv.html}${trace(cv.at(...Z.ring), cause && cv.at(...Z.dot), Z.bend)}</div>` : `<div class="cam" style="transform-origin:540px 480px">${photo(photos.cover, { h: 1080, box: 1060, top: 0, light: marks ? 1.29 : 1, veil: down(56, 98) })}${marks ? link(photos.cover, 1080, 82) : ''}</div>`}
 <div class="txt" style="bottom:520px">${lines('h1', s1.headline_line1, s1.headline_line2, { px: 112, min: 70, max: 866 })}<p data-lines="2,38" style="margin-top:26px">${esc(s1.subcopy_line1)}</p></div><div class="who safe">9년 차 물리치료사 · 트레이너</div>`;
 
   // 2 현장
-  const p2 = `${photo(photos.scene, { h: 1160, box: 1120, dim: .1, veil: down(52, 97) })}
+  const p2 = `${photo(photos.scene, { h: 1160, box: 1120, light: 1.13, veil: down(52, 97) })}
 <div class="txt" style="bottom:470px">${lines('h2', s2.headline_line1, s2.headline_line2 || `${T(s2.headline_accent)}${s2.headline_line2_tail || ''}`, { px: 100, min: 64, max: 866 })}<p class="point" data-lines="2,38" style="margin-top:34px">${esc(s2.key_point || s2.body_line1 || s2.body_summary)}</p></div>`;
 
   // 3 그래프와 한 줄
@@ -30,7 +30,7 @@ ${T(s4.stop_rule) ? `<div class="txt stop" style="bottom:446px"><p data-lines="2
 
   // 5 보내기: 아픈 곳에서 나온 선이 종이비행기로 이어진다. 감량 이야기에서는 지금 몸무게를 먼저 말하고, 선은 그대로 지킨다는 뜻으로 곧게 간다
   const sy = Z && plate('cage', { ...lit(Z.say), ...R.say }), a = Z ? sy.at(...R.from) : [-30, 760], b = [852, Z ? 850 : 640], goal = own ? T(row('row_goal').right_title) : '', send = esc(d.dm_share_cta) || '필요한 사람에게 보내주세요', fly = own ? `M${a[0]},${b[1]}H${b[0]}` : Z ? `M${a} C${a[0] + 40} ${a[1] + 210} ${b[0] - 330} ${b[1] + 150} ${b}` : `M${a} C240 930 560 900 ${b}`;
-  const p5 = `${Z ? `<div class="cam" style="transform-origin:${R.say.to[0]}px ${R.say.to[1]}px">${glow(R.say.to[0], R.say.to[1] + 60, 760, 760)}${sy.html}</div>` : photo(photos.end, { h: 1160, box: 1120, dim: -.06, sat: .45, veil: down(46, 97, '44') })}
+  const p5 = `${Z ? `<div class="cam" style="transform-origin:${R.say.to[0]}px ${R.say.to[1]}px">${glow(R.say.to[0], R.say.to[1] + 60, 760, 760)}${sy.html}</div>` : photo(photos.end, { h: 1160, box: 1120, light: .92, sat: .45, veil: down(46, 97, '44') })}
 <svg class="mark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="case" pathLength="100" stroke-dasharray="100 120" d="${fly}" fill="none" stroke="${C.ground}" stroke-width="17" stroke-linecap="round" opacity=".6"/><path class="fly" pathLength="100" stroke-dasharray="100 100" d="${fly}" fill="none" stroke="${C.accent}" stroke-width="5" stroke-linecap="round"/><g class="plane" transform="translate(${b[0]} ${b[1]})"><circle class="wave" r="62" fill="none" stroke="${C.accent}" stroke-width="3" opacity="0"/><circle r="62" fill="${C.ground}" stroke="${C.accent}" stroke-width="3.5"/><path d="M-27 -3L29 -26L9 29L-3 7Z" fill="${C.accent}"/><path d="M-3 7L29 -26" stroke="${C.ground}" stroke-width="4" stroke-linecap="round"/></g></svg>
 <div class="txt" data-box="500" style="top:968px;transform-origin:0 0"><p class="cta serif" data-lines="2,82,3">${esc(goal) || send}</p><p class="end${goal ? ' point' : ''}" data-lines="2,38" style="margin-top:36px">${goal ? send : '살만 빼는 운동 말고, 몸이 오래 버티는 기준.'}</p><div class="me">@120to78_fit</div></div>`;
 
@@ -43,7 +43,7 @@ ${T(s4.stop_rule) ? `<div class="txt stop" style="bottom:446px"><p data-lines="2
 .stop{border-top:2px solid ${C.ink}2e;padding-top:26px}.paper .stop p{font-size:44px;color:${C.paperPainText}}
 .dark p.cta{font-size:104px;line-height:1.28;font-weight:600;color:${C.ivory};text-wrap:balance}.me{margin-top:14px;font-weight:700;font-size:54px;letter-spacing:-.02em}
 #scan{position:absolute;left:0;right:0;top:0;height:10px;opacity:0;background:${C.accent};box-shadow:0 0 26px 8px ${C.lit},0 0 130px 46px ${C.lit}66}${own ? story.style : ''}`;
-  const setup = JSON.stringify({ kind: 'reel', zone, cause, trace: Boolean(Z ? cause : marks), story: own, sec: SEC }), [m2, m3, m4] = own ? story.scenes(d) : [p2, p3, p4];
+  const setup = JSON.stringify({ kind: 'reel', zone, cause, trace: Boolean(cv ? cause : marks), story: own, sec: SEC }), [m2, m3, m4] = own ? story.scenes(d, photos.scene) : [p2, p3, p4];
   // 나레이션(narr: narrate.js가 만든 시간표와 표시)이 있으면 보충 표시의 모양과 자리를 싣는다. 그리는 일은 marks.js가 브라우저 안에서 한다. 뼈 그림 위의 자리는 여기서 화면 자리로 바꿔 준다
   const at = (o, p) => (Z && Z[p] ? (Array.isArray(Z[p][0]) ? Z[p].map((x) => o.at(...x)) : o.at(...Z[p])) : null), talk = narr && { ...narr, story: own, spots: { stiff: at(sd, 'stiff'), rise: at(sd, 'rise'), lift: at(hf, 'lift'), spine: at(hf, 'spine'), plane: b } };
   const css3 = narr ? `.dark{--p:${C.pain};--a:${C.accent};--g:${C.ground};--hl:${C.lit}2E;--hp:${C.pain}2B}.paper{--p:${C.paperPain};--a:${C.paperAccent};--g:${C.paper};--hl:${C.paperLit}2E;--hp:${C.paperPain}2B}#root{--m:${C.between}}
@@ -65,7 +65,7 @@ narrate(${JSON.stringify(talk).replace(/</g, '\\u003c')});</script>` : ''}</body
 // 나레이션이 붙은 릴스는 늘어난 길이(sec)와 AI 목소리라는 것(ai_voice)을 적는다. 올리는 쪽은 ai_voice를 보고 인스타의 'AI 정보' 표시를 켜야 한다
 function reelManifest(d, base, { mb, notes, mood = '', lost = false, sec = SEC, voice = false }) {
   const b = base.replace(/\/+$/, '');
-  return { job_id: T(d.job_id), status: 'ok', mode: 'reel', template_version: 'xray_v1', scene: pick(d).zone, duration_sec: sec, fps: FPS, slide2_mode: lost ? 'other_photo' : 'photo', bgm_mood: mood, ...(voice ? { ai_voice: true } : {}), video_url: `${b}/reel.mp4`, cover_url: `${b}/reel_cover.jpg`, media_urls: [`${b}/reel.mp4`], media_types: ['VIDEO'], file_size_mb: mb, notes: [...(story.isStory(d) ? [] : left(d)), ...notes], rendered_at: new Date().toISOString() };
+  return { job_id: T(d.job_id), status: 'ok', mode: 'reel', template_version: 'xray_v1', scene: pick(d).zone, photos: shown(d), duration_sec: sec, fps: FPS, slide2_mode: lost ? 'other_photo' : 'photo', bgm_mood: mood, ...(voice ? { ai_voice: true } : {}), video_url: `${b}/reel.mp4`, cover_url: `${b}/reel_cover.jpg`, media_urls: [`${b}/reel.mp4`], media_types: ['VIDEO'], file_size_mb: mb, notes: [...(isStory(d) ? [] : left(d)), ...notes], rendered_at: new Date().toISOString() };
 }
 
 // 소리는 renderer/sound.py가 만든다(예전 릴스와 같은 음악과 효과음)

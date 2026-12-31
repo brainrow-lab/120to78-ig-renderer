@@ -36,7 +36,7 @@ test('글에 적힌 사진을 쓰고, 한 편 안에서 같은 사진을 두 번
   assert.equal(p.cover, 'scene_morning_water_coffee');
   assert.equal(new Set([p.cover, p.scene, p.say, p.end]).size, 4);
   assert.equal(pick(post(NECK, { evidence_photo_url: site + 'scene_office_desk_posture.jpg' })).photos.scene, 'scene_office_desk_posture');
-  assert.equal(pick(post(NECK, { evidence_photo_url: site + 'scene_barbell_rack.jpg' })).photos.end, 'scene_kettlebell_floor');
+  assert.equal(pick(post(NECK, { evidence_photo_url: site + 'scene_barbell_rack.jpg' })).photos.scene, 'scene_barbell_rack');
 });
 
 // 2026-12-25: 신발 끈 이야기를 하는 장에 접시 사진이 나왔다. 2장과 5장은 글이 고른 사진이 먼저다

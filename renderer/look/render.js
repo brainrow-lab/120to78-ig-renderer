@@ -1,12 +1,12 @@
-// 그리는 기계: node renderer/look/render.js --payload 글.json --out-dir 폴더 --base-url 주소 [--jobs 3] [--stills]
+// 그리는 기계: node renderer/look/render.js --payload 글.json --out-dir 폴더 --base-url 주소 [--jobs 3] [--stills] [--used photos.json]
 // 카드(기본)와 릴스(render_mode: reel)를 그리고, n8n이 읽는 manifest.json을 남긴다. 글꼴이나 그림이 빠지면 깨진 카드를 내보내지 않고 멈춘다
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const { card, left, no } = require('./card.js'), { pick, PHOTOS, T } = require('./pick.js');
+const { card, left, no } = require('./card.js'), { pick, idOf, T } = require('./pick.js'), { shown, read } = require('./memory.js');
 const FPS = 30, two = (n) => String(n).padStart(2, '0'), name = (p) => `${two(p.n)}.${p.moves ? 'mp4' : 'jpg'}`;
 
 // 저장소에 없는 사진 주소면 받아 온다. 그림이 아니면(로그인 화면 등) 쓰지 않는다
 async function readPhoto(url) {
-  const u = T(url); if (!u || PHOTOS[u.split('/').pop().replace(/\.\w+(\?.*)?$/, '')]) return null;
+  const u = T(url); if (!u || idOf(u)) return null;
   if (u.startsWith('data:image/')) return { src: u };
   try {
     const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (120to78-ig-renderer)' }, signal: AbortSignal.timeout(20000) }), type = (r.headers.get('content-type') || '').split(';')[0], raw = Buffer.from(await r.arrayBuffer());
@@ -19,7 +19,7 @@ async function readPhoto(url) {
 function manifest(d, pages, base, { kb, notes, lost = false }) {
   const b = base.replace(/\/+$/, ''), files = pages.map(name);
   return {
-    job_id: T(d.job_id), status: 'ok', template_version: 'xray_v1', scene: pick(d).zone, slide1_motion: pages[0].moves, slide2_mode: lost ? 'other_photo' : 'photo', include_back_cover: !no(d.include_back_cover), slide_count: files.length,
+    job_id: T(d.job_id), status: 'ok', template_version: 'xray_v1', scene: pick(d).zone, photos: shown(d), slide1_motion: pages[0].moves, slide2_mode: lost ? 'other_photo' : 'photo', include_back_cover: !no(d.include_back_cover), slide_count: files.length,
     media_urls: files.map((f) => `${b}/${f}`), media_types: pages.map((p) => (p.moves ? 'VIDEO' : 'IMAGE')), preview_thumbs: pages.map((p) => `${b}/${two(p.n)}${p.moves ? '_thumb' : ''}.jpg`), file_sizes_kb: kb, notes: [...left(d), ...notes], rendered_at: new Date().toISOString(),
   };
 }
@@ -69,7 +69,8 @@ async function main(argv) {
   const a = Object.fromEntries(argv.join('\n').split(/\n?--/).filter(Boolean).map((x) => { const [k, ...v] = x.split('\n'); return [k, v.join(' ') || true]; }));
   const d = JSON.parse(fs.readFileSync(a.payload, 'utf8')), dir = path.resolve(a['out-dir']), t0 = Date.now(); fs.mkdirSync(dir, { recursive: true });
   const want = T(d.evidence_photo_url), photo = await readPhoto(want); if (photo) d.photo = photo;
-  const lost = Boolean(want) && !photo && !Object.values(pick(d).photos).some((x) => typeof x === 'string' && want.includes(x));
+  // 앞선 글들이 쓴 사진(--used). 못 읽어도 그린다. 적힌 사진을 못 받았을 때만 lost다(최근에 써서 다른 것으로 바꾼 것은 아니다)
+  d.used = a.used ? read(a.used) : []; const lost = Boolean(want) && !photo && !idOf(want);
   const { chromium } = require('playwright-core'), browser = await chromium.launch({ executablePath: process.env.CHROME_EXECUTABLE_PATH || undefined, args: ['--no-sandbox', '--font-render-hinting=none', '--allow-file-access-from-files', '--force-color-profile=srgb'] });
   try {
     const opt = { jobs: Number(a.jobs) || 1, stills: Boolean(a.stills), lost }, base = a['base-url'] || 'https://brainrow-lab.github.io/120to78-ig-renderer/jobs/sample';
