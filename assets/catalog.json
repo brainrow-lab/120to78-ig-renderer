@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "base_url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets",
   "photos": [
     {
@@ -15,7 +15,16 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/real_scale_120to78.jpg",
       "width": 1152,
       "height": 864,
-      "size_kb": 275.9
+      "size_kb": 275.9,
+      "focus": [
+        576,
+        430
+      ],
+      "dim": 1.2,
+      "topics": [],
+      "look": "own",
+      "words": "",
+      "hints": ""
     },
     {
       "id": "scene_bench_postworkout",
@@ -30,7 +39,19 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_bench_postworkout.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 240.7
+      "size_kb": 240.7,
+      "focus": [
+        747,
+        378
+      ],
+      "dim": 0.9,
+      "topics": [
+        "gym",
+        "end"
+      ],
+      "look": "gym",
+      "words": "벤치|운동 끝|운동 직후|운동 후",
+      "hints": "쉬는|회복|땀|헬스장|근육통"
     },
     {
       "id": "scene_foamroller_mat",
@@ -45,7 +66,19 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_foamroller_mat.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 231.7
+      "size_kb": 231.7,
+      "focus": [
+        720,
+        390
+      ],
+      "dim": 0.7,
+      "topics": [
+        "desk",
+        "gym"
+      ],
+      "look": "mat",
+      "words": "폼롤러|스트레칭|매트",
+      "hints": "풀어|뭉친|굳|유연|회복|근막"
     },
     {
       "id": "scene_office_desk_posture",
@@ -60,7 +93,18 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_office_desk_posture.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 225.7
+      "size_kb": 225.7,
+      "focus": [
+        713,
+        380
+      ],
+      "dim": 0.8,
+      "topics": [
+        "desk"
+      ],
+      "look": "office",
+      "words": "책상|거북목|노트북|모니터",
+      "hints": "사무실|앉|회사|자세|목|어깨"
     },
     {
       "id": "scene_treadmill_incline",
@@ -75,7 +119,18 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_treadmill_incline.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 226.9
+      "size_kb": 226.9,
+      "focus": [
+        614,
+        378
+      ],
+      "dim": 0.82,
+      "topics": [
+        "walk"
+      ],
+      "look": "machine",
+      "words": "러닝머신|런닝머신|트레드밀|경사|인클라인",
+      "hints": "헬스장|유산소|속도|걷"
     },
     {
       "id": "scene_barbell_rack",
@@ -90,7 +145,19 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_barbell_rack.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 239.2
+      "size_kb": 239.2,
+      "focus": [
+        765,
+        378
+      ],
+      "dim": 0.72,
+      "topics": [
+        "gym",
+        "end"
+      ],
+      "look": "gym",
+      "words": "바벨|벤치프레스|고중량|데드리프트",
+      "hints": "근력|헬스장|무게|스쿼트"
     },
     {
       "id": "scene_park_walking_path",
@@ -105,7 +172,18 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_park_walking_path.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 351.5
+      "size_kb": 351.5,
+      "focus": [
+        680,
+        370
+      ],
+      "dim": 0.72,
+      "topics": [
+        "walk"
+      ],
+      "look": "shoes",
+      "words": "산책|공원",
+      "hints": "걷|걸으|걸어|걸음|만 ?보|식후"
     },
     {
       "id": "scene_kettlebell_floor",
@@ -120,7 +198,19 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_kettlebell_floor.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 266.0
+      "size_kb": 266,
+      "focus": [
+        690,
+        380
+      ],
+      "dim": 0.84,
+      "topics": [
+        "gym",
+        "end"
+      ],
+      "look": "gear",
+      "words": "케틀벨|힙힌지",
+      "hints": "근력|운동|코어|엉덩이|집에서"
     },
     {
       "id": "scene_protein_plate",
@@ -135,7 +225,18 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_protein_plate.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 294.6
+      "size_kb": 294.6,
+      "focus": [
+        690,
+        370
+      ],
+      "dim": 0.78,
+      "topics": [
+        "food"
+      ],
+      "look": "bowl",
+      "words": "단백질|닭가슴살",
+      "hints": "식단|한 끼|균형|혈당|식사"
     },
     {
       "id": "scene_morning_water_coffee",
@@ -150,7 +251,18 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_morning_water_coffee.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 211.0
+      "size_kb": 211,
+      "focus": [
+        780,
+        390
+      ],
+      "dim": 0.74,
+      "topics": [
+        "food"
+      ],
+      "look": "table",
+      "words": "공복|아메리카노|물 한 잔|수분",
+      "hints": "아침|커피|부기"
     },
     {
       "id": "scene_evening_tea_table",
@@ -165,7 +277,1022 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_evening_tea_table.jpg",
       "width": 1344,
       "height": 756,
-      "size_kb": 205.4
+      "size_kb": 205.4,
+      "focus": [
+        560,
+        400
+      ],
+      "dim": 0.8,
+      "topics": [
+        "food"
+      ],
+      "look": "table",
+      "words": "허브티|차 한 잔|식후|저녁",
+      "hints": "밤|기록|잠들기 전|야식"
+    },
+    {
+      "id": "scene_tteokguk",
+      "filename": "scene_tteokguk.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "소고기 고명을 올린 떡국",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_tteokguk.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 157.2,
+      "focus": [
+        780,
+        560
+      ],
+      "dim": 0.66,
+      "sat": 0.85,
+      "topics": [],
+      "look": "bowl",
+      "words": "떡국|떡만둣국|설날|설 연휴|명절",
+      "hints": "떡(?!볶)"
+    },
+    {
+      "id": "scene_gukbap",
+      "filename": "scene_gukbap.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "김이 오르는 국밥",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_gukbap.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 190.4,
+      "focus": [
+        774,
+        560
+      ],
+      "dim": 0.85,
+      "sat": 0.85,
+      "topics": [
+        "food"
+      ],
+      "look": "bowl",
+      "words": "국밥|해장국|설렁탕|순댓국|곰탕|국물",
+      "hints": "점심|외식|나트륨|한 끼|식사"
+    },
+    {
+      "id": "scene_ramen_night",
+      "filename": "scene_ramen_night.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "밤에 끓인 양은냄비 라면",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_ramen_night.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 128.5,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.18,
+      "sat": 0.85,
+      "topics": [],
+      "look": "night_food",
+      "words": "라면|국수|짬뽕|면 요리",
+      "hints": "야식|밤늦|한밤|밤 1[0-2]시|나트륨|매운|스트레스"
+    },
+    {
+      "id": "scene_fried_chicken",
+      "filename": "scene_fried_chicken.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "치킨 상자와 맥주 한 잔",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_fried_chicken.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 123.6,
+      "focus": [
+        850,
+        560
+      ],
+      "dim": 1.25,
+      "sat": 0.85,
+      "topics": [],
+      "look": "night_food",
+      "words": "치킨|치맥|맥주|배달",
+      "hints": "야식|폭식|튀김|기름진|주말"
+    },
+    {
+      "id": "scene_kbbq_dinner",
+      "filename": "scene_kbbq_dinner.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "고깃집 숯불 위의 삼겹살",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_kbbq_dinner.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 261.2,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.1,
+      "sat": 0.85,
+      "topics": [],
+      "look": "dinner",
+      "words": "회식|삼겹|고깃집|고기(?!압)",
+      "hints": "술자리|외식|약속|모임|연말|송년"
+    },
+    {
+      "id": "scene_cafeteria_tray",
+      "filename": "scene_cafeteria_tray.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "구내식당 식판 한 상",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_cafeteria_tray.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 179.7,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 0.66,
+      "sat": 0.85,
+      "topics": [
+        "food"
+      ],
+      "look": "tray",
+      "words": "식판|구내식당|급식|반찬|한식",
+      "hints": "점심|직장인|회사|골고루|한 끼|식사|먹는 순서"
+    },
+    {
+      "id": "scene_egg_tofu",
+      "filename": "scene_egg_tofu.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "삶은 달걀과 두부 접시",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_egg_tofu.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 166.9,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 0.91,
+      "sat": 0.85,
+      "topics": [
+        "food"
+      ],
+      "look": "plate",
+      "words": "계란|달걀|두부|단백질",
+      "hints": "아침|공복|포만|근손실|근육"
+    },
+    {
+      "id": "scene_half_rice",
+      "filename": "scene_half_rice.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "반만 담은 밥공기를 든 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_half_rice.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 100.7,
+      "focus": [
+        830,
+        560
+      ],
+      "dim": 0.94,
+      "sat": 0.85,
+      "topics": [
+        "food"
+      ],
+      "look": "bowl",
+      "words": "(?<!국|덮|김|비빔)밥(?!솥|상)|쌀|반 공기",
+      "hints": "탄수화물|저탄|탄단지|혈당|반만|한 숟|끼니|굶"
+    },
+    {
+      "id": "scene_bread_coffee",
+      "filename": "scene_bread_coffee.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "책상 위의 빵과 도넛, 커피",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_bread_coffee.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 121.2,
+      "focus": [
+        880,
+        560
+      ],
+      "dim": 1.04,
+      "sat": 0.85,
+      "topics": [],
+      "look": "desk_food",
+      "words": "빵|과자|간식|디저트|도넛|쿠키|단 것|단것|단 음식|설탕|군것질",
+      "hints": "커피|오후|당 떨|입이 심심|달달"
+    },
+    {
+      "id": "scene_leafy_greens",
+      "filename": "scene_leafy_greens.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "씻어 둔 상추와 깻잎",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_leafy_greens.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 206,
+      "focus": [
+        805,
+        560
+      ],
+      "dim": 1.58,
+      "sat": 0.85,
+      "topics": [
+        "food"
+      ],
+      "look": "greens",
+      "words": "채소|야채|상추|쌈|샐러드|식이섬유|나물",
+      "hints": "먹는 순서|먼저 드|혈당|포만"
+    },
+    {
+      "id": "scene_bathroom_scale",
+      "filename": "scene_bathroom_scale.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "체중계에 올라서는 발",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_bathroom_scale.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 150.6,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.54,
+      "topics": [
+        "food"
+      ],
+      "look": "scale",
+      "words": "체중계|몸무게|체중",
+      "hints": "\\dkg|킬로|정체기|빠졌|안 빠|수분|부기|숫자"
+    },
+    {
+      "id": "scene_belt_holes",
+      "filename": "scene_belt_holes.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "개어 둔 바지와 벨트",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_belt_holes.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 180.6,
+      "focus": [
+        885,
+        560
+      ],
+      "dim": 1.51,
+      "topics": [
+        "food"
+      ],
+      "look": "clothes",
+      "words": "벨트|허리띠|허리둘레|바지|뱃살|옷",
+      "hints": "사이즈|치수|눈바디|거울|살이 빠|뺀 살|빠진 살"
+    },
+    {
+      "id": "scene_meal_prep",
+      "filename": "scene_meal_prep.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "밤 부엌에 늘어놓은 도시락",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_meal_prep.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 161.7,
+      "focus": [
+        690,
+        560
+      ],
+      "dim": 1.3,
+      "sat": 0.85,
+      "topics": [
+        "food"
+      ],
+      "look": "prep",
+      "words": "도시락|밀프렙|식단",
+      "hints": "평일|일주일|준비|습관|꾸준|미리"
+    },
+    {
+      "id": "scene_fridge_night",
+      "filename": "scene_fridge_night.jpg",
+      "photo_mode": "scene",
+      "pillar": "대사·식단",
+      "title_ko": "밤에 열어 둔 냉장고 앞",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_fridge_night.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 85.5,
+      "focus": [
+        842,
+        560
+      ],
+      "dim": 1.7,
+      "topics": [
+        "food"
+      ],
+      "look": "fridge",
+      "words": "냉장고|야식|밤늦|한밤|폭식",
+      "hints": "밤(?!새)|배고|허기|참다|굶|터졌|식욕|스트레스"
+    },
+    {
+      "id": "scene_shoelaces",
+      "filename": "scene_shoelaces.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "현관에서 운동화 끈을 묶는 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_shoelaces.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 168.9,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.46,
+      "topics": [
+        "walk"
+      ],
+      "look": "shoes",
+      "words": "신발|운동화|신발 끈|끈 (?:묶|편)",
+      "hints": "시작|첫날|나가|걷|걸으|걸어|출발"
+    },
+    {
+      "id": "scene_night_walk",
+      "filename": "scene_night_walk.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "퇴근 뒤 아파트 단지를 걷는 사람",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_night_walk.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 338.4,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.65,
+      "topics": [
+        "walk"
+      ],
+      "look": "path",
+      "words": "퇴근길|퇴근하고|저녁 산책|밤 산책",
+      "hints": "걷|걸으|걸어|걸음|산책|만 ?보|식후|퇴근",
+      "months": [
+        11,
+        12,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "scene_river_dawn",
+      "filename": "scene_river_dawn.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "해 뜰 무렵 강변 산책로",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_river_dawn.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 169.1,
+      "focus": [
+        700,
+        560
+      ],
+      "dim": 1.02,
+      "topics": [
+        "walk",
+        "end"
+      ],
+      "look": "path",
+      "words": "한강|강변|산책로",
+      "hints": "걷|걸으|걸어|산책|새벽|유산소|만 ?보|야외"
+    },
+    {
+      "id": "scene_running_track",
+      "filename": "scene_running_track.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "비에 젖은 운동장 트랙",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_running_track.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 193.9,
+      "focus": [
+        820,
+        560
+      ],
+      "dim": 1.45,
+      "topics": [
+        "walk",
+        "end"
+      ],
+      "look": "track",
+      "words": "뛰(?!어난|어나)|달리기|달리면|달려|러닝(?!머신)|조깅|트랙",
+      "hints": "구간|유산소|속도|인터벌|숨이 차|심박"
+    },
+    {
+      "id": "scene_indoor_bike",
+      "filename": "scene_indoor_bike.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "창가에 놓인 실내 자전거",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_indoor_bike.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 97.3,
+      "focus": [
+        790,
+        560
+      ],
+      "dim": 1.2,
+      "topics": [],
+      "look": "home_gym",
+      "words": "자전거|사이클",
+      "hints": "유산소|집에서|홈트"
+    },
+    {
+      "id": "scene_pool_lane",
+      "filename": "scene_pool_lane.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "불 꺼진 수영장 레인",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_pool_lane.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 143.6,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.65,
+      "topics": [],
+      "look": "pool",
+      "words": "수영|물속|아쿠아|수중",
+      "hints": "부력|유산소"
+    },
+    {
+      "id": "scene_chair_stand",
+      "filename": "scene_chair_stand.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "의자에서 일어서는 옆모습",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_chair_stand.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 83.6,
+      "focus": [
+        840,
+        560
+      ],
+      "dim": 2.1,
+      "topics": [
+        "knee",
+        "gym"
+      ],
+      "look": "body",
+      "words": "일어설|일어날 때|일어나|앉았다|스쿼트|의자",
+      "hints": "하체|허벅지|무릎|근력|앉을 때"
+    },
+    {
+      "id": "scene_winter_path",
+      "filename": "scene_winter_path.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "눈 쌓인 아파트 산책로",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_winter_path.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 241,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.65,
+      "topics": [
+        "walk"
+      ],
+      "look": "path",
+      "words": "눈길|빙판|겨울|한파|추위|추운|추워",
+      "hints": "걷|걸으|걸어|미끄|산책|새해",
+      "months": [
+        12,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "scene_apartment_stairs",
+      "filename": "scene_apartment_stairs.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "아파트 계단을 오르는 뒷모습",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_apartment_stairs.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 133.1,
+      "focus": [
+        700,
+        560
+      ],
+      "dim": 1.6,
+      "topics": [
+        "walk"
+      ],
+      "look": "stairs",
+      "words": "계단|엘리베이터",
+      "hints": "오르|올라|내려|무릎|층"
+    },
+    {
+      "id": "scene_subway_stairs",
+      "filename": "scene_subway_stairs.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "지하철역 계단",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_subway_stairs.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 332.2,
+      "focus": [
+        788,
+        560
+      ],
+      "dim": 1.05,
+      "topics": [
+        "walk"
+      ],
+      "look": "stairs",
+      "words": "계단|지하철|환승|에스컬레이터",
+      "hints": "출근|퇴근|오르|올라|내려|직장인|무릎"
+    },
+    {
+      "id": "scene_mountain_steps",
+      "filename": "scene_mountain_steps.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "숲속 나무 계단길",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_mountain_steps.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 394.2,
+      "focus": [
+        750,
+        560
+      ],
+      "dim": 1.65,
+      "topics": [],
+      "look": "forest",
+      "words": "등산|산행|하산|내리막",
+      "hints": "오르막|주말|내려올"
+    },
+    {
+      "id": "scene_knee_hands",
+      "filename": "scene_knee_hands.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "두 손으로 감싼 무릎",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_knee_hands.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 123,
+      "focus": [
+        808,
+        560
+      ],
+      "dim": 1.22,
+      "topics": [
+        "knee"
+      ],
+      "look": "knee",
+      "words": "무릎(?=.{0,14}(?:아프|아픈|아플|통증|시큰|망가|다치|다쳤|닳|상하|상했))|슬개",
+      "hints": "무릎|시큰|연골|관절"
+    },
+    {
+      "id": "scene_knee_ice",
+      "filename": "scene_knee_ice.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "무릎에 올린 찜질팩",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_knee_ice.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 124.3,
+      "focus": [
+        760,
+        560
+      ],
+      "dim": 1.04,
+      "topics": [
+        "knee"
+      ],
+      "look": "knee",
+      "words": "얼음|찜질|부었|부은|붓기|붓고",
+      "hints": "무릎|통증|쉬|회복|시큰|염증|손상|연골"
+    },
+    {
+      "id": "scene_floor_sitting",
+      "filename": "scene_floor_sitting.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "방석에 양반다리로 앉은 다리",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_floor_sitting.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 185.7,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.19,
+      "topics": [],
+      "look": "body",
+      "words": "양반다리|바닥에 앉|좌식|책상다리",
+      "hints": "무릎|골반|고관절|바닥"
+    },
+    {
+      "id": "scene_office_back",
+      "filename": "scene_office_back.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "사무실 의자에서 허리를 짚은 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_office_back.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 97.9,
+      "focus": [
+        740,
+        560
+      ],
+      "dim": 1.43,
+      "topics": [
+        "desk"
+      ],
+      "look": "office",
+      "words": "허리(?!둘레|띠)|오래 앉|앉아|앉는|사무실|8시간",
+      "hints": "통증|뻐근|뭉치|뭉친|회사|직장|책상|자세|골반"
+    },
+    {
+      "id": "scene_night_drive",
+      "filename": "scene_night_drive.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "밤 퇴근길 막히는 차 안",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_night_drive.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 126,
+      "focus": [
+        790,
+        560
+      ],
+      "dim": 1.17,
+      "topics": [],
+      "look": "car",
+      "words": "운전|차 안|브레이크|장거리",
+      "hints": "퇴근|앉아|허리|정체(?!기)"
+    },
+    {
+      "id": "scene_sofa_phone",
+      "filename": "scene_sofa_phone.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "소파에 누워 휴대폰을 든 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_sofa_phone.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 135.1,
+      "focus": [
+        860,
+        560
+      ],
+      "dim": 1.65,
+      "topics": [],
+      "look": "sofa",
+      "words": "소파|휴대폰|스마트폰|폰 자세|누워",
+      "hints": "쉬는 날|주말|거북목|안 움직"
+    },
+    {
+      "id": "scene_morning_bed",
+      "filename": "scene_morning_bed.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "아침 빛이 드는 침대",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_morning_bed.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 140.9,
+      "focus": [
+        820,
+        560
+      ],
+      "dim": 1.25,
+      "topics": [
+        "desk"
+      ],
+      "look": "bed",
+      "words": "잠(?!깐|시|그|긴|재)|수면|베개|침대|자고 나|자고 일어|기상",
+      "hints": "아침|피로|뻣뻣|피곤|밤새|회복"
+    },
+    {
+      "id": "scene_overtime_desk",
+      "filename": "scene_overtime_desk.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "야근하는 책상 위 삼각김밥",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_overtime_desk.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 96.6,
+      "focus": [
+        900,
+        560
+      ],
+      "dim": 1.28,
+      "topics": [
+        "desk",
+        "food"
+      ],
+      "look": "desk_food",
+      "words": "야근|삼각김밥|편의점",
+      "hints": "늦게|회사|퇴근|직장|바쁜|스트레스|끼니"
+    },
+    {
+      "id": "scene_subway_strap",
+      "filename": "scene_subway_strap.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "지하철 손잡이를 잡고 선 사람",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_subway_strap.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 99.4,
+      "focus": [
+        830,
+        560
+      ],
+      "dim": 1.46,
+      "topics": [
+        "desk"
+      ],
+      "look": "subway",
+      "words": "지하철|버스|서 있|서서|출퇴근",
+      "hints": "출근|퇴근|오래 서|골반|허리",
+      "months": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "scene_box_lift",
+      "filename": "scene_box_lift.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "무릎을 굽혀 상자를 드는 모습",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_box_lift.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 121,
+      "focus": [
+        860,
+        560
+      ],
+      "dim": 1.51,
+      "topics": [],
+      "look": "body",
+      "words": "들 때|들다가|들어 올|상자|박스|택배|무거운",
+      "hints": "숙이|숙일|허리|굽히|삐끗|디스크"
+    },
+    {
+      "id": "scene_dumbbell_grip",
+      "filename": "scene_dumbbell_grip.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "덤벨을 쥔 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_dumbbell_grip.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 164.7,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.19,
+      "topics": [
+        "gym"
+      ],
+      "look": "gear",
+      "words": "덤벨|아령|근력|중량",
+      "hints": "근육|헬스|운동|세트|악력|상체"
+    },
+    {
+      "id": "scene_leg_press",
+      "filename": "scene_leg_press.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "레그프레스를 미는 다리",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_leg_press.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 127.9,
+      "focus": [
+        950,
+        560
+      ],
+      "dim": 1.61,
+      "topics": [
+        "gym"
+      ],
+      "look": "machine",
+      "words": "하체|레그프레스|허벅지|기구",
+      "hints": "무릎|근력|스쿼트|헬스장|근육"
+    },
+    {
+      "id": "scene_glute_bridge",
+      "filename": "scene_glute_bridge.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "매트에서 엉덩이를 든 자세",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_glute_bridge.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 109.3,
+      "focus": [
+        850,
+        560
+      ],
+      "dim": 1.15,
+      "topics": [
+        "gym",
+        "desk"
+      ],
+      "look": "mat",
+      "words": "엉덩이|브릿지|브리지|둔근|코어",
+      "hints": "허리|골반|맨몸|홈트|집에서"
+    },
+    {
+      "id": "scene_band_pull",
+      "filename": "scene_band_pull.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "밴드를 당기는 두 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_band_pull.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 70.4,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.4,
+      "topics": [
+        "gym"
+      ],
+      "look": "gear",
+      "words": "밴드|등 운동|어깨|날개뼈|굽은 등",
+      "hints": "가슴(?!살)|자세|상체"
+    },
+    {
+      "id": "scene_gym_bag_door",
+      "filename": "scene_gym_bag_door.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "새벽 현관의 운동 가방과 운동화",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_gym_bag_door.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 90.5,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.9,
+      "topics": [
+        "end"
+      ],
+      "look": "shoes",
+      "words": "운동 가방|현관|문 앞",
+      "hints": "시작|나가|아침 운동|꾸준|습관"
+    },
+    {
+      "id": "scene_blank_notebook",
+      "filename": "scene_blank_notebook.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "등불 아래 펼친 빈 노트",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_blank_notebook.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 107.5,
+      "focus": [
+        820,
+        560
+      ],
+      "dim": 0.82,
+      "topics": [
+        "end"
+      ],
+      "look": "note",
+      "words": "적어|적지|적으|기록|메모|다이어리|계획|목표",
+      "hints": "새해|다짐|습관|체크"
+    },
+    {
+      "id": "scene_gym_beams",
+      "filename": "scene_gym_beams.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "아침 빛이 드는 빈 체육관",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_gym_beams.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 238.9,
+      "focus": [
+        820,
+        560
+      ],
+      "dim": 1.08,
+      "topics": [
+        "end"
+      ],
+      "look": "gym",
+      "words": "체육관",
+      "hints": "운동|꾸준|시작"
+    },
+    {
+      "id": "scene_window_stretch",
+      "filename": "scene_window_stretch.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "창가에서 기지개를 켜는 뒷모습",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_window_stretch.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 86.8,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 0.98,
+      "topics": [
+        "end",
+        "desk"
+      ],
+      "look": "window",
+      "words": "기지개",
+      "hints": "스트레칭|아침|굳|펴|뻣뻣"
+    },
+    {
+      "id": "scene_towel_bottle",
+      "filename": "scene_towel_bottle.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "라커룸 벤치 위 수건과 물통",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_towel_bottle.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 149,
+      "focus": [
+        820,
+        560
+      ],
+      "dim": 1.65,
+      "topics": [
+        "end"
+      ],
+      "look": "gym",
+      "words": "땀|물통|샤워",
+      "hints": "운동 후|운동 끝|회복|수분"
+    },
+    {
+      "id": "scene_city_dawn",
+      "filename": "scene_city_dawn.jpg",
+      "photo_mode": "scene",
+      "pillar": "안전운동",
+      "title_ko": "해 뜨는 아파트 단지",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_city_dawn.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 135.7,
+      "focus": [
+        800,
+        560
+      ],
+      "dim": 1.2,
+      "topics": [
+        "end"
+      ],
+      "look": "city",
+      "words": "해 뜨|새벽",
+      "hints": "아침|출근|하루|시작"
     }
   ]
 }
