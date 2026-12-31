@@ -11,10 +11,11 @@ function history(used, job) {
   return { cover: (x) => ago((p) => p.cover === x), any: (x) => ago((p) => all(p).includes(x)), again: (x) => mine.some((p) => all(p).includes(x)), last: past.slice(0, 2).map((p) => p.cover) };
 }
 
-const found = (words, text) => (words ? new Set(text.match(new RegExp(words, 'g'))).size : 0);
+// 말이 몇 가지 나왔나: [제목에서, 이어지는 글에서]. 둘을 이어 놓고 찾아서, 제목의 '앉는 자세'가 바로 아래 글의 '허리'와 이어지는 것도 안다
+const found = (words, head, body) => { const n = [new Set(), new Set()]; if (words) for (const m of (head + '\n' + body).matchAll(new RegExp(words, 'g'))) n[m.index < head.length ? 0 : 1].add(m[0]); return n.map((x) => x.size); };
 // 어울리는 정도: 제목에 나온 말 10, 이어지는 글에 나온 말 8, 넌지시 어울리면 4와 3, 글의 다른 장에 나온 말 2.5, 주제만 맞으면 2(첫 주제)나 그보다 아래. 바로 떠오르는 말이 여럿 맞으면 조금 더, 넌지시 어울리는 말이나 주제까지 맞으면 그보다 덜 더한다
 function fit(x, { head, body, rest, topics, hint }) {
-  const n = [found(x.words, head), found(x.words, body), found(x.hints, head), found(x.hints, body)], t = topics.findIndex((k) => x.topics.includes(k)), base = Math.max(...[10, 8, 4, 3].map((v, i) => (n[i] ? v : 0)), hint === x.id ? 4 : 0, found(x.words, rest) ? 2.5 : 0, t < 0 ? 0 : 2 / (t + 1));
+  const n = [...found(x.words, head, body), ...found(x.hints, head, body)], t = topics.findIndex((k) => x.topics.includes(k)), base = Math.max(...[10, 8, 4, 3].map((v, i) => (n[i] ? v : 0)), hint === x.id ? 4 : 0, found(x.words, rest, '')[0] ? 2.5 : 0, t < 0 ? 0 : 2 / (t + 1));
   const w = n[0] + n[1], h = n[2] + n[3]; return base && base + Math.min(2, Math.max(0, w - 1)) * .5 + Math.min(2, w ? h : Math.max(0, h - 1)) * .25 + (t < 0 ? 0 : .25);
 }
 // 점수가 같을 때 글마다 차례가 다르게 섞는 값
