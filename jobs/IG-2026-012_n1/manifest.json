@@ -1,0 +1,55 @@
+{
+  "job_id": "IG-2026-012_n1",
+  "status": "ok",
+  "template_version": "xray_v1",
+  "scene": "photo",
+  "photos": {
+    "cover": "scene_bench_postworkout",
+    "scene": "scene_leg_press",
+    "say": "scene_chair_stand",
+    "end": "scene_towel_bottle"
+  },
+  "slide1_motion": true,
+  "slide2_mode": "photo",
+  "include_back_cover": true,
+  "slide_count": 7,
+  "media_urls": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/01.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/02.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/03.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/04.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/05.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/06.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/07.mp4"
+  ],
+  "media_types": [
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO"
+  ],
+  "preview_thumbs": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/01_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/02_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/03_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/04_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/05_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/06_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2026-012_n1/07_thumb.jpg"
+  ],
+  "file_sizes_kb": {
+    "03.mp4": 296.2,
+    "02.mp4": 643.1,
+    "01.mp4": 498.5,
+    "04.mp4": 371.9,
+    "06.mp4": 377.3,
+    "05.mp4": 504.5,
+    "07.mp4": 651.9
+  },
+  "notes": [],
+  "rendered_at": "2026-12-31T06:45:18.328Z",
+  "elapsed_sec": 46.9
+}
