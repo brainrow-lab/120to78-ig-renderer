@@ -551,7 +551,7 @@
         "food"
       ],
       "look": "clothes",
-      "words": "벨트|허리띠|허리둘레|바지|뱃살|옷",
+      "words": "벨트|허리띠|허리 ?둘레|바지|뱃살|옷",
       "hints": "사이즈|치수|눈바디|거울|살이 빠|뺀 살|빠진 살"
     },
     {
@@ -756,7 +756,7 @@
         "gym"
       ],
       "look": "body",
-      "words": "일어설|일어날 때|일어나|앉았다|스쿼트|의자",
+      "words": "앉았다|스쿼트|의자|(?<!자고 |아침에 |새벽에 |잠에서 |일찍 )일어(?:설|날 때|서|나)",
       "hints": "하체|허벅지|무릎|근력|앉을 때"
     },
     {
@@ -869,7 +869,117 @@
         "knee"
       ],
       "look": "knee",
-      "words": "무릎(?=.{0,14}(?:아프|아픈|아플|통증|시큰|망가|다치|다쳤|닳|상하|상했))|슬개",
+      "words": "슬개|운동 ?(?:후|직후|뒤|끝|하고|하면)(?=[^]{0,20}무릎)|무릎(?=[^]{0,14}(?:아프|아픈|아플|아파|아팠|통증|시큰|망가|다치|다쳤|닳|상하|상했))",
+      "hints": "무릎|시큰|연골|관절"
+    },
+    {
+      "id": "scene_knee_stairs",
+      "filename": "scene_knee_stairs.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "계단에서 멈춰 무릎을 짚은 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_knee_stairs.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 173.8,
+      "focus": [
+        720,
+        560
+      ],
+      "dim": 1.15,
+      "topics": [
+        "knee"
+      ],
+      "look": "stairs",
+      "words": "계단(?=[^]{0,24}(?:무릎|(?:아프|아픈|아플|아파|아팠|통증|시큰|망가|다치|다쳤|닳|상하|상했)))|무릎(?=[^]{0,24}계단)|무릎(?=[^]{0,14}(?:아프|아픈|아플|아파|아팠|통증|시큰|망가|다치|다쳤|닳|상하|상했))",
+      "hints": "무릎|시큰|연골|관절"
+    },
+    {
+      "id": "scene_knee_sleeve",
+      "filename": "scene_knee_sleeve.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "무릎 보호대를 올리는 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_knee_sleeve.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 105.1,
+      "focus": [
+        810,
+        560
+      ],
+      "dim": 1.32,
+      "topics": [
+        "knee"
+      ],
+      "look": "knee_gear",
+      "words": "(?<!허리 |손목 |발목 )보호대|운동 ?(?:후|직후|뒤|끝|하고|하면)(?=[^]{0,20}무릎)|무릎(?=[^]{0,14}(?:아프|아픈|아플|아파|아팠|통증|시큰|망가|다치|다쳤|닳|상하|상했))",
+      "hints": "무릎|시큰|연골|관절"
+    },
+    {
+      "id": "scene_knee_path",
+      "filename": "scene_knee_path.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "산책로 턱에 앉아 무릎을 쥔 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_knee_path.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 157.4,
+      "focus": [
+        770,
+        560
+      ],
+      "dim": 1.6,
+      "topics": [
+        "knee"
+      ],
+      "look": "knee",
+      "words": "(?:걷|걸으|걸어|뛰|뛴|달리|러닝|조깅|산책)(?=[^]{0,20}(?:아프|아픈|아플|아파|아팠|통증|시큰|망가|다치|다쳤|닳|상하|상했))|운동 ?(?:후|직후|뒤|끝|하고|하면)(?=[^]{0,20}무릎)|무릎(?=[^]{0,14}(?:아프|아픈|아플|아파|아팠|통증|시큰|망가|다치|다쳤|닳|상하|상했))",
+      "hints": "무릎|시큰|연골|관절"
+    },
+    {
+      "id": "scene_knee_desk",
+      "filename": "scene_knee_desk.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "책상 밑에서 무릎을 문지르는 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_knee_desk.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 118.7,
+      "focus": [
+        740,
+        560
+      ],
+      "dim": 1.65,
+      "topics": [
+        "knee"
+      ],
+      "look": "knee",
+      "words": "(?:앉|회사|직장|사무실|책상(?!다리))(?=[^]{0,24}무릎)|무릎(?=[^]{0,14}(?:아프|아픈|아플|아파|아팠|통증|시큰|망가|다치|다쳤|닳|상하|상했))",
+      "hints": "무릎|시큰|연골|관절"
+    },
+    {
+      "id": "scene_knee_floor",
+      "filename": "scene_knee_floor.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "바닥에서 무릎을 짚고 일어나는 모습",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_knee_floor.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 105.7,
+      "focus": [
+        790,
+        560
+      ],
+      "dim": 1.42,
+      "topics": [
+        "knee"
+      ],
+      "look": "body",
+      "words": "바닥에서|좌식|(?<!자고 |아침에 |새벽에 |잠에서 |일찍 )일어(?:설|날 때|서|나)|무릎(?=[^]{0,14}(?:아프|아픈|아플|아파|아팠|통증|시큰|망가|다치|다쳤|닳|상하|상했))",
       "hints": "무릎|시큰|연골|관절"
     },
     {
@@ -929,12 +1039,70 @@
         560
       ],
       "dim": 1.43,
-      "topics": [
-        "desk"
-      ],
+      "topics": [],
       "look": "office",
-      "words": "허리(?!둘레|띠)|오래 앉|앉아|앉는|사무실|8시간",
-      "hints": "통증|뻐근|뭉치|뭉친|회사|직장|책상|자세|골반"
+      "words": "(?:오래 앉|앉아|앉는|사무실|8시간)(?=[^]{0,40}허리)|허리(?! ?둘레|띠)",
+      "hints": ""
+    },
+    {
+      "id": "scene_bed_back",
+      "filename": "scene_bed_back.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "침대 끝에서 허리를 짚은 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_bed_back.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 115.1,
+      "focus": [
+        790,
+        560
+      ],
+      "dim": 1.65,
+      "topics": [],
+      "look": "bed",
+      "words": "(?:자고 일어|자고 나|아침|침대)(?=[^]{0,30}허리)|허리(?! ?둘레|띠)",
+      "hints": ""
+    },
+    {
+      "id": "scene_sink_back",
+      "filename": "scene_sink_back.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "설거지하다 허리를 짚은 손",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_sink_back.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 125.2,
+      "focus": [
+        880,
+        560
+      ],
+      "dim": 1.65,
+      "topics": [],
+      "look": "kitchen",
+      "words": "설거지|집안일|싱크대|허리(?! ?둘레|띠)",
+      "hints": ""
+    },
+    {
+      "id": "scene_sock_bend",
+      "filename": "scene_sock_bend.jpg",
+      "photo_mode": "scene",
+      "pillar": "관절·통증",
+      "title_ko": "침대 끝에서 양말을 신는 모습",
+      "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_sock_bend.jpg",
+      "width": 1600,
+      "height": 1200,
+      "size_kb": 103.1,
+      "focus": [
+        850,
+        560
+      ],
+      "dim": 1.42,
+      "topics": [],
+      "look": "bed",
+      "words": "양말|신발 신을|몸이 무거",
+      "hints": ""
     },
     {
       "id": "scene_night_drive",
@@ -1259,7 +1427,7 @@
       "url": "https://brainrow-lab.github.io/120to78-ig-renderer/assets/scene_towel_bottle.jpg",
       "width": 1600,
       "height": 1200,
-      "size_kb": 149,
+      "size_kb": 170,
       "focus": [
         820,
         560

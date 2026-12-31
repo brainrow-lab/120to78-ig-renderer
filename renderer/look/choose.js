@@ -12,10 +12,10 @@ function history(used, job) {
 }
 
 const found = (words, text) => (words ? new Set(text.match(new RegExp(words, 'g'))).size : 0);
-// 어울리는 정도: 제목에 나온 말 10, 이어지는 글에 나온 말 8, 넌지시 어울리면 4와 3, 글의 다른 장에 나온 말 2.5, 주제만 맞으면 2(첫 주제)나 그보다 아래. 말이 여럿 맞거나 주제까지 맞으면 조금 더
+// 어울리는 정도: 제목에 나온 말 10, 이어지는 글에 나온 말 8, 넌지시 어울리면 4와 3, 글의 다른 장에 나온 말 2.5, 주제만 맞으면 2(첫 주제)나 그보다 아래. 바로 떠오르는 말이 여럿 맞으면 조금 더, 넌지시 어울리는 말이나 주제까지 맞으면 그보다 덜 더한다
 function fit(x, { head, body, rest, topics, hint }) {
   const n = [found(x.words, head), found(x.words, body), found(x.hints, head), found(x.hints, body)], t = topics.findIndex((k) => x.topics.includes(k)), base = Math.max(...[10, 8, 4, 3].map((v, i) => (n[i] ? v : 0)), hint === x.id ? 4 : 0, found(x.words, rest) ? 2.5 : 0, t < 0 ? 0 : 2 / (t + 1));
-  return base && base + Math.min(2, Math.max(0, n.reduce((a, b) => a + b, 0) - 1)) * .5 + (t < 0 ? 0 : .25);
+  const w = n[0] + n[1], h = n[2] + n[3]; return base && base + Math.min(2, Math.max(0, w - 1)) * .5 + Math.min(2, w ? h : Math.max(0, h - 1)) * .25 + (t < 0 ? 0 : .25);
 }
 // 점수가 같을 때 글마다 차례가 다르게 섞는 값
 const mix = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };

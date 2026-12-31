@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const { NECK, BACK, DIET, STORY, TALK, post } = require('./post.js'), { pick, PHOTOS } = require('../pick.js'), { card } = require('../card.js'), { reel } = require('../reel.js'), { record } = require('../memory.js');
 const SITE = 'https://brainrow-lab.github.io/120to78-ig-renderer/assets/', url = (id) => ({ evidence_photo_url: SITE + id + '.jpg' }), cover = (d) => pick(d).photos.cover;
 const say = (t1, t2, sub = '', more = {}) => post(DIET, { job_id: 'IG-1_a', slide1: { headline_line1: t1, headline_line2: t2, subcopy_line1: sub }, ...more });
-const KNEE = { pillar: '관절·통증', body_part: '무릎·발목' };
+const KNEE = { pillar: '관절·통증', body_part: '무릎·발목' }, KNEES = ['hands', 'stairs', 'sleeve', 'path', 'desk', 'floor'].map((x) => 'knee_' + x), BACKS = ['office_back', 'bed_back', 'sink_back'];
 // 글을 차례로 그린다. 그릴 때마다 무엇을 썼는지 적어 두고, 다음 글을 그릴 때 보여 준다
 const run = (posts, used = []) => posts.map((d) => { const x = { ...d, used: [...used] }, p = pick(x); used.push(record(x)); return p; });
 const same = (n, base, kind = 'IG') => Array.from({ length: n }, (_, i) => ({ ...base, job_id: `${kind}-${100 + i}_x` }));
@@ -13,8 +13,17 @@ test('표지 사진은 제목과 그 아래 글에 나온 것을 따른다', () 
     [say('새해 떡국,', '떡부터 먹지 마세요', '떡국을 끊지 말고, 먹는 순서를 바꿔 보세요.'), 'tteokguk'],
     [say('탄수화물 끊었더니', '2주 만에 터졌어요', '밤 11시에 치킨이랑 라면까지요.'), 'fried_chicken', 'ramen_night'],
     [say('회식한 다음 날,', '굶지 마세요', '체중계에 놀라 굶으면 저녁에 더 크게 무너져요.'), 'kbbq_dinner'],
-    [say('올라갈 땐 계단,', '내려올 땐 엘리베이터', '무릎이 시큰한데 살은 빼야 한다면 이렇게 시작해 보세요.', KNEE), 'apartment_stairs', 'subway_stairs'],
-    [say('운동 후 무릎 아플 때,', '손 위치로 가르세요', '허벅지 근육통과 무릎 손상은 달라요.', KNEE), 'knee_hands'],
+    [say('올라갈 땐 계단,', '내려올 땐 엘리베이터', '무릎이 시큰한데 살은 빼야 한다면 이렇게 시작해 보세요.', KNEE), 'apartment_stairs', 'subway_stairs', 'knee_stairs'],
+    [say('운동 후 무릎 아플 때,', '손 위치로 가르세요', '허벅지 근육통과 무릎 손상은 달라요.', KNEE), 'knee_hands', 'knee_path', 'knee_sleeve'], // 운동복을 입은 사진이 먼저다
+    [say('계단만 내려가면 무릎이', '시큰거린다면', '', KNEE), 'knee_stairs'],
+    [say('120kg에 매일 뛰었더니', '무릎부터 망가졌어요', '환자에게는 뛰지 말라던 물리치료사가요.', KNEE), 'knee_path'],
+    [say('회사에서 앉아만 있는데', '왜 무릎이 아플까요', '', KNEE), 'knee_desk'],
+    [say('바닥에서 일어날 때', '손부터 짚는다면', '', KNEE), 'knee_floor'],
+    [say('무릎 보호대,', '이럴 때만 차세요', '', KNEE), 'knee_sleeve'],
+    [say('양말 신을 때', '숨이 찬다면', '몸이 무거워진 신호예요.'), 'sock_bend'],
+    [say('허리가 뻐근해서', '운동을 미뤘다면', ''), ...BACKS],
+    [say('설거지만 해도', '허리가 뻐근하다면', ''), 'sink_back'],
+    [say('허리 둘레부터', '재 보세요', '체중계보다 먼저 바뀌어요.'), 'belt_holes'],
     [say('무릎이 걱정이라면,', '경사를 먼저 올리세요', '', KNEE), 'treadmill_incline'],
     [say('120kg 땐 뛰지 말고', '구간별로 빼세요', '과체중일 때 매일 뛰면 무릎 연골이 먼저 닳아요.'), 'running_track'],
   ]) assert.ok(want.includes(cover(d).replace('scene_', '')), `${d.slide1.headline_line1} → ${cover(d)}`);
@@ -39,7 +48,19 @@ test('안쪽 장과 마지막 장은 바로 앞 다섯 글에서 쓴 사진을 �
 
 test('같은 글을 다시 그리면 다른 사진이 나온다', () => {
   const d = say('운동 후 무릎 아플 때,', '손 위치로 가르세요', '', { ...KNEE, job_id: 'IG-7_a' }), seen = run([d, { ...d, job_id: 'IG-7_b' }, { ...d, job_id: 'IG-7_c' }]).map((p) => p.photos.cover);
-  assert.equal(seen[0], 'scene_knee_hands'); assert.equal(new Set(seen).size, 3, seen.join());
+  assert.ok(seen.every((x) => KNEES.includes(x.replace('scene_', ''))), seen.join()); assert.equal(new Set(seen).size, 3, seen.join());
+});
+
+// 우리 글은 무릎이 먼저 아픈 사람 이야기가 많다. 무릎 사진이 한 장뿐이면 표지가 또 같아진다
+test('무릎이 아픈 글이 여섯 번 이어지면 무릎 사진 여섯 장이 한 번씩 나온다', () => {
+  const seen = run(same(6, say('운동 후 무릎 아플 때,', '손 위치로 가르세요', '', KNEE))).map((p) => p.photos.cover.replace('scene_', '')); assert.deepEqual([...seen].sort(), [...KNEES].sort());
+});
+
+// 아픈 곳을 짚은 사진은 그 부위 이야기에만 어울린다
+test('무릎이나 허리를 짚은 사진은 목 글, 음식 글, 안 아픈 걷기 글에 나오지 않는다', () => {
+  const walk = say('밥 먹고 10분만', '걸어 보세요', '걷기는 식후가 좋아요.', { pillar: '안전운동', body_part: '하체' }), stairs = say('계단 오르기,', '이렇게 시작하세요', '한 층부터요.', { pillar: '안전운동', body_part: '하체' }), morning = say('아침에 일어나서', '물부터 드세요', '자고 일어나면 몸이 말라 있어요.'), desk = say('8시간 앉아 있으면', '살이 찌는 까닭', '사무실에서 할 일이 있어요.');
+  for (const base of [NECK, DIET, walk, stairs, morning, desk]) { const seen = run(same(30, base)).flatMap((p) => Object.values(p.photos)).map((x) => x.replace('scene_', '')); for (const id of [...KNEES, ...BACKS, 'sock_bend', 'knee_ice']) assert.ok(!seen.includes(id), base.slide1.headline_line1 + ' → ' + id); }
+  assert.match(cover(stairs), /apartment_stairs|subway_stairs/); assert.match(cover(morning), /morning_water|morning_bed/);
 });
 
 test('글이 표지 사진을 따로 적었으면 최근에 썼더라도 그대로 쓴다. 본인 체중계 사진도 그렇다', () => {
@@ -91,5 +112,5 @@ test('사진 목록: 이름은 n8n이 받는 모양이고, 크기가 맞고, 낱
   const size = (b) => { for (let i = 2; i < b.length;) { const m = b[i + 1], n = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + n; } };
   for (const x of list) { assert.match(x.id, /^(scene_[a-z_]+|real_scale_120to78)$/); assert.equal(x.filename, x.id + '.jpg'); assert.equal(x.url, SITE + x.filename); const b = fs.readFileSync(path.join(dir, x.filename)); assert.deepEqual(size(b), [x.width, x.height], x.id); assert.ok(b.length < 500e3, x.id); assert.ok(x.dim > .5 && x.dim <= 2.2 && x.focus[0] > 0 && x.focus[0] < x.width, x.id); new RegExp(x.words); new RegExp(x.hints); assert.ok(x.look, x.id); }
   assert.deepEqual(fs.readdirSync(dir).filter((f) => f.endsWith('.jpg')).sort(), list.map((x) => x.filename).sort());
-  for (const [k, n] of [['food', 10], ['walk', 7], ['knee', 3], ['desk', 6], ['gym', 8], ['end', 10]]) assert.ok(list.filter((x) => x.topics.includes(k) && !x.months).length >= n, k);
+  for (const [k, n] of [['food', 10], ['walk', 7], ['knee', 8], ['desk', 6], ['gym', 8], ['end', 10]]) assert.ok(list.filter((x) => x.topics.includes(k) && !x.months).length >= n, k);
 });
