@@ -1,6 +1,6 @@
 // 진짜 브라우저로 움직임을 본다. 움직인다고 적힌 장은 정말 움직이고, 첫 장면과 끝 장면은 완성된 같은 그림이어야 한다(피드에서 멈춰 보여도 빠진 것이 없고, 되풀이해도 튀지 않는다). 브라우저가 없으면 건너뛴다
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), os = require('os'), path = require('path'), { pathToFileURL } = require('url');
-const { NECK, BACK, DIET } = require('./post.js'), { card } = require('../card.js'), { open } = require('../render.js');
+const { NECK, BACK, DIET, STAGES } = require('./post.js'), { card } = require('../card.js'), { open } = require('../render.js');
 const skip = !process.env.CHROME_EXECUTABLE_PATH && '크롬 경로가 없어요';
 // 두 그림에서 눈에 띄게 달라진 점의 몫(0~1). 멈춘 장은 0, 가장 조금 움직이는 장이 .019였다. 끝 장면은 사진이 제자리로 돌아오기 직전이라 .009까지 다르다
 const MOVED = .012, SAME = .012;
@@ -12,7 +12,7 @@ const differ = (p, a, b) => p.evaluate(async (two) => {
 test('움직이는 장은 정말 움직이고, 첫 장면과 끝 장면이 같다', { skip }, async () => {
   const { chromium } = require('playwright-core'), b = await chromium.launch({ executablePath: process.env.CHROME_EXECUTABLE_PATH }), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'motion-')), found = [], seen = [];
   try {
-    await Promise.all([['목', NECK], ['허리', BACK], ['식단', DIET]].map(async ([name, d], k) => {
+    await Promise.all([['목', NECK], ['허리', BACK], ['식단', DIET], ['구간', STAGES]].map(async ([name, d], k) => {
       const f = path.join(dir, k + '.html'), c = card(d); fs.writeFileSync(f, c.html); const o = await open(b, pathToFileURL(f).href, 1080, 1350);
       for (const { n, moves } of c.pages) {
         const at = async (t) => { await o.p.evaluate(([x, s]) => { show(x); seek(s); }, [n, (n - 1) * c.sec + t]); return o.shot(); }, first = await at(0), mid = []; for (const t of [.7, 1.5, 2.5]) mid.push(await differ(o.p, first, await at(t)));

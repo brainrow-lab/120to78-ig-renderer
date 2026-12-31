@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const { NECK, BACK, DIET, post } = require('./post.js'), { card } = require('../card.js');
+const { NECK, BACK, DIET, STAGES, post } = require('./post.js'), { card } = require('../card.js');
 const page = (d, n) => card(d).html.split(`<section id="p${n}"`)[1].split('</section>')[0];
 const width = (h) => [...h.matchAll(/class="bar"[^>]*width:(\d+)px/g)].map((m) => +m[1]);
 
@@ -33,6 +33,26 @@ test('글이 빠짐없이 들어간다', () => {
     const h = card(d).html, t = h.replace(/<br>/g, ' ');
     for (const s of [d.slide1.headline_line1, d.slide1.headline_line2, d.slide1.subcopy_line1, d.slide2.headline_line2, d.slide2.body_line1, d.slide3.headline_line1, d.slide4.row_core.left_title, d.slide4.row_goal.right_title, d.slide4.stop_rule, d.slide5.principle_line2, d.slide5.footer_note, d.slide6.question_line1, d.slide6.opt1_title, d.slide6.opt2_title, '댓글에 1 또는 2만 남겨주세요.', '@120to78_fit']) assert.ok(t.includes(s), `${d.body_part}: ${s}`);
   }
+});
+
+// 2026-12-31: '120→98kg / 98→78kg'처럼 구간을 견주는 카드에서, 왼쪽의 좋은 습관('식후 15분 걷기')에 줄이 그어져 하지 말라는 말이 됐다
+test('구간 두 개를 견주는 글은 줄을 긋지 않고 나란히 보여 준다', () => {
+  for (const d of [STAGES, post(NECK, { slide4: STAGES.slide4 }), post(BACK, { slide4: { ...STAGES.slide4, left_stage: '허벅지 뻐근함', right_stage: '무릎 관절 통증' } })]) {
+    const h = page(d, 4), s = d.slide4, at = [s.left_stage, s.right_stage, ...['row_stop', 'row_core', 'row_goal'].flatMap((k) => [s[k].left_title, s[k].right_title])].map((x) => h.indexOf('>' + x + '<'));
+    assert.ok(at.every((x) => x > 0), JSON.stringify(at)); assert.ok(h.includes(s.stop_rule));
+    assert.doesNotMatch(h, /class="old"|class="swap/);
+  }
+});
+test("왼쪽이 '하지 말 것'이면 옛 습관에 줄을 긋는다", () => {
+  for (const [left_stage, right_stage] of [[undefined, undefined], ['', ''], ['AVOID', 'SHIFT'], ['AVOID', 'INCLINE'], ['지금', '이렇게'], ['피할 동작', '안전한 동작'], ['120→98kg', '']]) {
+    const h = page(post(DIET, { slide4: { left_stage, right_stage } }), 4), name = left_stage + ' → ' + right_stage;
+    assert.equal(h.split('class="old"').length - 1, 3, name); assert.ok(h.includes('옛 습관 둘<i>'), name); assert.ok(h.includes('>새 습관 둘<'), name); assert.doesNotMatch(h, /AVOID|SHIFT|INCLINE/, name);
+  }
+});
+// '러닝 금지'에 줄을 그으면 뛰라는 말이 된다
+test("줄을 긋는 습관에 적힌 '금지'는 뺀다", () => {
+  const h = page(post(DIET, { slide4: { left_stage: 'AVOID', right_stage: 'SHIFT', row_stop: { left_title: '러닝·점핑 금지', right_title: '평지 걷기' }, row_core: { left_title: '금지된 음식 참기', right_title: '채소 먼저' } } }), 4);
+  assert.ok(h.includes('>러닝·점핑<i>')); assert.ok(h.includes('>금지된 음식 참기<i>'));
 });
 
 // 2026-12-25: 새해 목표를 말하는 카드의 마지막 장에도 '운동 전 꺼내 보려면 저장'이 나왔다

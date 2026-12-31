@@ -3,6 +3,8 @@ const fs = require('fs'), path = require('path'), C = require('./tokens.js'), cs
 const SEC = 5; // 움직이는 장의 길이(초)
 const esc = (v) => T(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const no = (v) => /^(false|0|no|off)$/i.test(T(v));
+// 줄을 긋는 옛 습관에서 '금지'는 뺀다. '러닝 금지'에 줄을 그으면 뛰라는 말이 된다
+const habit = (v) => T(v).replace(/\s*(금지|중단)$/, '');
 const sentence = (v) => T(v).split(/(?<=[.!?])\s/)[0];
 
 const glow = (x, y, w = 760, h = 640) => `<div class="glow" style="background:radial-gradient(ellipse ${w}px ${h}px at ${x}px ${y}px,${C.glow} 0%,${C.deep} 45%,${C.ground} 100%)"></div>`;
@@ -58,9 +60,11 @@ function card(d) {
   add('dark', true, `${Z ? `<div class="cam" style="transform-origin:${Z.side.to[0]}px ${Z.side.to[1]}px">${glow(920, zone === 'back' ? 700 : 420, 560, 700)}${sd.html}<svg class="mark" width="1080" height="1350" viewBox="0 0 1080 1350"><g class="from">${(([x, y]) => `<circle class="wave" cx="${x}" cy="${y}" r="58" fill="none" stroke="${C.pain}" stroke-width="3" opacity="0"/>`)(sd.at(...Z.hot))}</g></svg></div>` : glow(760, 860, 820, 560)}
 <div class="txt" style="top:116px">${lines('h2', s3.headline_line1, s3.headline_line2, { px: Z ? 84 : 92, min: 58, keep: true })}<p data-lines="${Z ? 3 : 2},34" style="margin-top:28px;max-width:${Z ? 590 : 880}px">${esc(why)}</p></div>${graph(s3, Z ? { w: 560, x: 84, y: 640, step: 168, lab: 38, word: 44, h: 18 } : { w: 912, x: 84, y: 610, step: 184, lab: 44, word: 54, h: 22 })}${foot(esc(s3.safe_zone_label) || '@120to78_fit')}`);
 
-  // 4 바꾸기
-  const wide = Z ? 600 : 912, swap = [s4.row_stop, s4.row_core, s4.row_goal].map((r = {}, i) => `<div class="swap w${i}" style="top:${420 + i * 218}px;width:${wide}px"><span class="old" data-fit="${wide - 12},32" style="font-size:44px">${esc(r.left_title)}<i></i><i></i></span><span class="new serif" data-fit="${wide},50" style="font-size:74px">${esc(r.right_title)}</span></div>`).join('');
-  add('paper', true, `${Z ? plate('cage', Z.half).html : ''}<div class="txt" style="top:112px">${lines('h2', s4.headline_line1, s4.headline_line2, { px: 88, min: 60 })}</div>${swap}<div class="txt stop"><p data-lines="2,34">${esc(s4.stop_rule)}</p></div>${foot('@120to78_fit')}`);
+  // 4 바꾸기. 왼쪽이 '하지 말 것'이면 옛 습관에 줄을 긋는다. 왼쪽이 첫 번째 구간인 글('120→98kg' / '98→78kg')은 둘 다 맞는 말이라 줄 없이 나란히 견준다
+  const rows = [s4.row_stop, s4.row_core, s4.row_goal], two = T(s4.left_stage) && T(s4.right_stage) && !/avoid|stop|before|지금|피할|피하|하지|말고|이전|예전|그만|금지|나쁜|잘못/i.test(s4.left_stage);
+  const duo = () => ['left', 'right'].map((side, k) => `<b class="duo top serif k${k} r0" data-fit="420,38">${esc(s4[side + '_stage'])}</b>${rows.map((r = {}, i) => `<div class="duo k${k} r${i + 1}"><p class="serif" data-lines="2,38">${esc(r[side + '_title'])}</p></div>`).join('')}`).join('');
+  const wide = Z ? 600 : 912, swap = two ? duo() : rows.map((r = {}, i) => `<div class="swap w${i}" style="top:${420 + i * 218}px;width:${wide}px"><span class="old" data-fit="${wide - 12},32" style="font-size:44px">${esc(habit(r.left_title))}<i></i><i></i></span><span class="new serif" data-fit="${wide},50" style="font-size:74px">${esc(r.right_title)}</span></div>`).join('');
+  add('paper', true, `${Z && !two ? plate('cage', Z.half).html : ''}<div class="txt" style="top:112px">${lines('h2', s4.headline_line1, s4.headline_line2, { px: 88, min: 60 })}</div>${swap}<div class="txt stop"><p data-lines="2,34">${esc(s4.stop_rule)}</p></div>${foot('@120to78_fit')}`);
 
   // 5 한 문장
   add('dark', true, `${Z ? `<div class="cam" style="transform-origin:560px 760px">${glow(560, 800, 700, 620)}${plate('cage', lit(Z.say)).html}</div>` : photo(photos.say, { h: 960, box: 960, top: 0, at: 390, veil: `linear-gradient(${C.ground},${C.ground}00 42%,${C.ground}00 56%,${C.ground} 97%)` })}
@@ -82,6 +86,7 @@ function card(d) {
 .txt{position:absolute;left:84px;right:72px;z-index:1}.dark .shade::before{content:"";position:absolute;z-index:-1;inset:-170px -84px -170px;background:linear-gradient(${C.ground}00,${C.ground}E6 34%)}.foot{position:absolute;z-index:2;left:84px;right:84px;bottom:72px;display:flex;justify-content:space-between;font-size:34px}.dark .foot{color:${C.faint}}.paper .foot{color:${C.paperFaint}}
 .row{position:absolute}.lab{position:absolute;left:0;bottom:44px;line-height:1.16;color:${C.label}}.word{position:absolute;right:0;bottom:40px;line-height:1.1;font-weight:700}.rail{position:absolute;left:0;right:0;bottom:16px;height:2px;background:${C.ivory}30}.bar{position:absolute;left:0;bottom:8px;border-radius:12px}
 .swap{position:absolute;left:84px;height:218px;padding-top:30px}.old{position:relative;display:inline-block;white-space:nowrap;color:${C.paperOld}}.old i{position:absolute;left:-6px;right:-6px;top:56%;height:3px;background:${C.paperPain};opacity:.62;border-radius:2px;transform-origin:0 50%}.new{display:block;white-space:nowrap;font-weight:700;line-height:1.35}
+.duo{position:absolute;left:84px;width:420px;height:176px;display:flex;align-items:center;border-top:2px solid ${C.ink}2e}.k1{left:576px}.r0{top:396px;height:84px;border:0}.r1{top:490px;border-color:${C.ink}}.r2{top:666px}.r3{top:842px}.top{white-space:nowrap;font-weight:700;font-size:56px;color:${C.paperAccent}}.duo p{font-weight:700;font-size:50px;line-height:1.34;color:${C.ink}}.duo.r1 p{color:${C.paperPainText}}
 .stop{bottom:158px;border-top:2px solid ${C.ink}2e;padding-top:26px}.stop p{font-size:38px;color:${C.paperPainText}}
 .opt{position:absolute;top:948px;width:440px;display:flex;align-items:baseline;gap:18px;font-size:42px;font-weight:700}.opt b{font-weight:700;font-size:84px;line-height:1}.opt span{text-wrap:balance}
 .choice{position:absolute;left:84px;right:84px;height:290px;border-top:2px solid ${C.ink}2e;padding-top:34px;display:flex;gap:44px}.run{position:absolute;left:0;right:0;top:-3px;height:4px;border-radius:2px;transform-origin:0 50%;opacity:0}.choice b{width:118px;transform-origin:44% 62%;font-weight:700;font-size:210px;line-height:.98}.choice div{padding-top:20px}.big{display:block;white-space:nowrap;font-weight:700;line-height:1.3}.choice p{margin-top:10px;font-size:40px}
@@ -95,4 +100,4 @@ ${pages.map((p) => `<section id="p${p.n}" class="clip page ${p.tone}" data-start
 start(${setup});</script></body></html>`;
   return { html, sec: SEC, pages: pages.map(({ n, moves }) => ({ n, moves })) };
 }
-module.exports = { card, left, esc, no, glow, photo, link, trace, lines, down, graph };
+module.exports = { card, left, esc, no, habit, glow, photo, link, trace, lines, down, graph };

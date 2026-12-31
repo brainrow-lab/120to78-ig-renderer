@@ -34,7 +34,7 @@ async function check(o) {
   // 겹치거나 화면 끝에 닿은 글자 찾기
   const R = document.getElementById('root').getBoundingClientRect(), safe = o.kind === 'reel' ? [60, 262, 938, 1490] : [60, 60, 1026, 1300];
   for (const p of $$('.page')) {
-    const list = words.filter((e) => p.contains(e) && e.closest('.foot,.txt,.row,.swap,.opt,.choice,.safe')).flatMap((e) => { const s = size(e); return [...e.childNodes].filter((n) => n.nodeType === 3).flatMap((n) => { const r = document.createRange(); r.selectNode(n); return [...r.getClientRects()]; }).filter((r) => r.width > 2).map((r) => { const m = (r.top + r.bottom) / 2; return { e, l: r.left - R.left, r: r.right - R.left, t: m - s * .46 - R.top, b: m + s * .46 - R.top }; }); });
+    const list = words.filter((e) => p.contains(e) && e.closest('.foot,.txt,.row,.swap,.duo,.opt,.choice,.safe')).flatMap((e) => { const s = size(e); return [...e.childNodes].filter((n) => n.nodeType === 3).flatMap((n) => { const r = document.createRange(); r.selectNode(n); return [...r.getClientRects()]; }).filter((r) => r.width > 2).map((r) => { const m = (r.top + r.bottom) / 2; return { e, l: r.left - R.left, r: r.right - R.left, t: m - s * .46 - R.top, b: m + s * .46 - R.top }; }); });
     for (const a of list) if (a.l < safe[0] || a.r > safe[2] || a.t < safe[1] || a.b > safe[3]) notes.push(`${p.id.slice(1)}장: 글자가 끝에 닿아요(${say(a.e)})`);
     list.forEach((a, i) => list.slice(i + 1).forEach((b) => { if (a.e !== b.e && !a.e.contains(b.e) && !b.e.contains(a.e) && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > -6) notes.push(`${p.id.slice(1)}장: 글자가 ${Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2 ? '겹쳐요' : '붙어요'}(${say(a.e)} / ${say(b.e)})`); }));
   }
@@ -71,6 +71,8 @@ function motion(o) {
   // 4 바꾸기: 옛 습관에 줄이 그어지고 새 습관이 또렷해진다
   a = 3 * o.sec; to('#p4 .old i', { scaleX: 0, duration: .3 }, .2); to('#p4 .new', { opacity: .14, duration: .3 }, .2); to('#p4 .tint.cause', { opacity: 0, duration: .3 }, .2);
   [0, 1, 2].forEach((i) => { to(`#p4 .w${i} .old i`, { scaleX: 1, duration: .45, ease: 'power2.inOut' }, .75 + i * .95); to(`#p4 .w${i} .new`, { opacity: 1, duration: .5 }, 1.1 + i * .95); }); to('#p4 .tint.cause', { opacity: 1, duration: 2.2 }, 1.1);
+  // 구간 두 개를 견주는 표는 왼쪽 구간이 차례로 켜지고, 이어서 오른쪽 구간이 켜진다
+  to('#p4 .duo', { opacity: .14, duration: .3 }, .2); [0, 1].forEach((k) => [0, 1, 2, 3].forEach((i) => to(`#p4 .k${k}.r${i}`, { opacity: 1, duration: .45 }, .6 + k * 1.7 + i * .38)));
   // 5 한 문장: 아픈 곳에서 원인으로 불이 옮겨 간다
   a = 4 * o.sec; breathe('#p5 .cam', 1.035); breathe('#p5 .shot', 1.06); relight('#p5', .26, .25, o.cause ? 2.2 : 1.5);
   to('#p5 .tint.cause', { opacity: 0, duration: .45 }, .25); to('#p5 .tint.ache', { opacity: .35, duration: .4 }, .25); to('#p5 .tint.ache', { opacity: .95, duration: .6 }, .75); to('#p5 .tint.cause', { opacity: .95, duration: 1.3, ease: 'power2.inOut' }, 1.9);

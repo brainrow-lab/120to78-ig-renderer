@@ -1,6 +1,6 @@
 // 릴스(1080×1920, 18초). 카드와 같은 그림·글꼴·색을 쓴다. 글은 인스타 단추에 가리지 않는 자리(가로 64~934, 세로 268~1484)에만 둔다
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, isStory, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, glow, photo, link, trace, lines, down, graph, left } = require('./card.js'), story = require('./weight.js'), { ready } = require('./narrate.js'), { shown } = require('./memory.js');
+const C = require('./tokens.js'), css = require('./style.js'), { pick, photoOf, isStory, file, T } = require('./pick.js'), { SCENE, plate } = require('./plates.js'), { esc, no, habit, glow, photo, link, trace, lines, down, graph, left } = require('./card.js'), story = require('./weight.js'), { ready } = require('./narrate.js'), { shown } = require('./memory.js');
 const SEC = 18, FPS = 30, W = 1080, H = 1920;
 
 function reel(d, narr) {
@@ -25,7 +25,7 @@ function reel(d, narr) {
   // 4 바꾸기
   const w4 = Z ? 580 : 866, hf = Z && plate('cage', { ...Z.half, ...R.half });
   const p4 = `${Z ? hf.html : ''}<div class="txt" style="top:300px">${lines('h2', s4.headline_line1, s4.headline_line2, { px: 96, min: 62, max: 866 })}</div>
-<div class="txt switch" data-box="670" style="top:610px;width:${w4}px;right:auto;transform-origin:0 0"><span class="old" data-fit="${w4 - 12},38" style="font-size:52px">${esc(row('row_stop').left_title)}<i></i><i></i></span><p class="new serif" data-lines="${Z ? 3 : 2},60">${esc(row('row_core').right_title)}</p><p class="sub" data-lines="2,38">${esc(row('row_core').right_sub)}</p><p class="goal serif" data-lines="2,48">${esc(row('row_goal').right_title)}</p></div>
+<div class="txt switch" data-box="670" style="top:610px;width:${w4}px;right:auto;transform-origin:0 0"><span class="old" data-fit="${w4 - 12},38" style="font-size:52px">${esc(habit(row('row_stop').left_title))}<i></i><i></i></span><p class="new serif" data-lines="${Z ? 3 : 2},60">${esc(row('row_core').right_title)}</p><p class="sub" data-lines="2,38">${esc(row('row_core').right_sub)}</p><p class="goal serif" data-lines="2,48">${esc(row('row_goal').right_title)}</p></div>
 ${T(s4.stop_rule) ? `<div class="txt stop" style="bottom:446px"><p data-lines="2,36">${esc(s4.stop_rule)}</p></div>` : ''}`;
 
   // 5 보내기: 아픈 곳에서 나온 선이 종이비행기로 이어진다. 감량 이야기에서는 지금 몸무게를 먼저 말하고, 선은 그대로 지킨다는 뜻으로 곧게 간다

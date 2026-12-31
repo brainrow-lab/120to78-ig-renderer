@@ -9,6 +9,10 @@ test('다섯 장면에 글이 빠짐없이 들어간다', () => {
   for (const [n, list] of [[1, [N.slide1.headline_line1, N.slide1.headline_line2, N.slide1.subcopy_line1]], [2, [N.slide2.headline_line1, N.slide2.headline_line2, N.slide2.key_point]], [3, [N.slide3.headline_line1, N.slide3.headline_line2, N.reel_b3_punch, N.slide3.safe_zone_label, ...N.slide3.bars.flatMap((b) => [b.label, b.word])]], [4, [N.slide4.headline_line1, N.slide4.headline_line2, N.slide4.row_stop.left_title, N.slide4.row_core.right_title, N.slide4.row_core.right_sub, N.slide4.row_goal.right_title, N.slide4.stop_rule]], [5, [N.dm_share_cta, '@120to78_fit']]]) for (const t of list) assert.ok(text(page(h, n)).includes(t), `${n}장면: ${t}`);
 });
 
+test("줄을 긋는 습관에 적힌 '금지'는 뺀다", () => {
+  const h = page(reel(post(N, { slide4: { row_stop: { left_title: '러닝·점핑 금지' } } })).html, 4); assert.ok(h.includes('>러닝·점핑<i>'));
+});
+
 test('셋째 장면의 한 줄이 비면 그래프 설명으로 채운다', () => {
   assert.ok(text(page(reel(post(N, { reel_b3_punch: '' })).html, 3)).includes(N.slide3.body_line2));
   assert.ok(text(page(reel(post(N, { reel_b3_punch: '', slide3: { body_line2: '' } })).html, 3)).includes(N.slide3.body_line1));
