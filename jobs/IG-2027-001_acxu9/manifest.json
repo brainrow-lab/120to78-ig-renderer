@@ -1,0 +1,55 @@
+{
+  "job_id": "IG-2027-001_acxu9",
+  "status": "ok",
+  "template_version": "xray_v1",
+  "scene": "photo",
+  "photos": {
+    "cover": "scene_fridge_night",
+    "scene": "scene_cafeteria_tray",
+    "say": "scene_evening_tea_table",
+    "end": "scene_window_stretch"
+  },
+  "slide1_motion": true,
+  "slide2_mode": "photo",
+  "include_back_cover": true,
+  "slide_count": 7,
+  "media_urls": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/01.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/02.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/03.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/04.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/05.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/06.mp4",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/07.mp4"
+  ],
+  "media_types": [
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO",
+    "VIDEO"
+  ],
+  "preview_thumbs": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/01_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/02_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/03_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/04_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/05_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/06_thumb.jpg",
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/IG-2027-001_acxu9/07_thumb.jpg"
+  ],
+  "file_sizes_kb": {
+    "03.mp4": 299.4,
+    "02.mp4": 622.8,
+    "01.mp4": 486.7,
+    "04.mp4": 334.6,
+    "06.mp4": 391.6,
+    "05.mp4": 449.7,
+    "07.mp4": 411.5
+  },
+  "notes": [],
+  "rendered_at": "2027-01-01T01:01:47.827Z",
+  "elapsed_sec": 70.1
+}
