@@ -1,0 +1,28 @@
+{
+  "job_id": "REEL-2027-001_pssyc",
+  "status": "ok",
+  "mode": "reel",
+  "template_version": "xray_v1",
+  "scene": "photo",
+  "photos": {
+    "cover": "scene_bathroom_scale",
+    "scene": "scene_morning_bed",
+    "end": "scene_gym_bag_door"
+  },
+  "duration_sec": 18,
+  "fps": 30,
+  "slide2_mode": "photo",
+  "bgm_mood": "clinical_calm",
+  "video_url": "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/REEL-2027-001_pssyc/reel.mp4",
+  "cover_url": "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/REEL-2027-001_pssyc/reel_cover.jpg",
+  "media_urls": [
+    "https://brainrow-lab.github.io/120to78-ig-renderer/jobs/REEL-2027-001_pssyc/reel.mp4"
+  ],
+  "media_types": [
+    "VIDEO"
+  ],
+  "file_size_mb": 2.79,
+  "notes": [],
+  "rendered_at": "2027-01-02T01:01:20.944Z",
+  "elapsed_sec": 40
+}
